@@ -54,6 +54,7 @@ io.on('connection', (socket) => {
         const { sender, receiver, content } = data;
 
         io.emit("message-received", { sender, content, receiver });
+        io.emit("message-sented", { sender, content, receiver });
         
         socket.emit("message-sent", { sender, content, receiver, message: "Message received and saved successfully" });
 
