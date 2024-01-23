@@ -5,7 +5,6 @@ const cors = require('cors');
 const indexRouter = require('./routes/index');
 const messageRouter = require('./routes/messageRoutes');
 const adminRoutes = require('./routes/adminRoutes');
-const connectDB = require('./config/db');
 require('dotenv').config();
 
 const app = express();
@@ -32,23 +31,11 @@ const io = socketIo(server, {
     }
 });
 
-connectDB().then(() => {
-    console.log('Database connected successfully');
-
-    // 开始监听端口
-    server.listen(PORT, () => {
-        console.log(`listening on *:${PORT}`);
-    });
-}).catch((err) => {
-    console.error('Database connection failed:', err);
-    process.exit(1);
-});
 
 io.on('connection', (socket) => {
 
     console.log('new client connected');
     socket.emit('user-connected', null); // 使用 'connect' 事件触发连接
-
 
     socket.on("send-message", (data) => {
         const { sender, receiver, content } = data;
@@ -61,6 +48,9 @@ io.on('connection', (socket) => {
     });
 });
 
+server.listen(PORT, () => {
+    console.log(`listening on *:${PORT}`);
+});
 
 
 

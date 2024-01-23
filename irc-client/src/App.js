@@ -1,9 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import socketClient from "socket.io-client";
 
 const SERVER = "http://0.0.0.0:4000";
 
 function App() {
+  // Initialize state to store messages for each channel
+  const [channelMessages, setChannelMessages] = useState({});
+
   useEffect(() => {
     console.log("Connecting to the server...");
     const socket = socketClient(SERVER);
@@ -15,11 +18,12 @@ function App() {
       socket.emit("send-message", {
         sender: "user1",
         receiver: "user2",
-        content: "Hello, this is a test message from WebSocket"
+        content: "Hello, this is a test message from WebSocket",
+        channel: "general" // Specify the channel for the message
       });
     });
 
-    // Écoutez les réponses du serveur => socket.emit
+    // Listen to server responses => socket.emit
     socket.on("message-sent", (data) => {
       console.log("Server response:", data.message);
       console.log("Sender:", data.sender);
@@ -28,20 +32,39 @@ function App() {
     });
 
     socket.on("message-received", (data) => {
-      console.log("接收到消息:", data.sender, data.content);
-      // 在这里可以处理接收到的消息
+      console.log("Received message:", data.sender, data.content);
+      
+      // Update the state with the received messages for the specific channel
+      setChannelMessages((prevMessages) => {
+        const channel = data.channel || "general"; // Use 'general' if no channel is specified
+        const newMessages = [...(prevMessages[channel] || []), data];
+        return { ...prevMessages, [channel]: newMessages };
+      });
     });
 
-    // disconnecting 在 react组件注销的时候
+    // Disconnect when the React component unmounts
     return () => {
       console.log("Disconnecting from the server...");
       socket.disconnect();
     };
   }, []);
 
-
   return (
-      <div className="App"></div>
+    <div className="App">
+      {Object.keys(channelMessages).map((channel) => (
+        <div key={channel}>
+          <h1>{channel} Channel Messages:</h1>
+          <ul>
+            {channelMessages[channel].map((message, index) => (
+              <li key={index}>
+                <strong>{message.sender}:</strong> {message.content}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+    </div>
   );
 }
 

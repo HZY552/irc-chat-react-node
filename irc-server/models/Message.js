@@ -2,11 +2,10 @@ const mongoose = require('mongoose');
 
 const messageSchema = new mongoose.Schema({
     content: { type: String, required: true },
-    channel: { type: mongoose.Schema.Types.ObjectId, ref: 'Channel', required: true },
+    channel: { type: String, required: true },
     sender: { type: String, required: true },
-    timestamp: { type: Date, default: Date.now }
+    timestamp: { type: String, required: true }
 });
 
-const Message = mongoose.model('Message', messageSchema);
-module.exports = Message;
+module.exports = messageSchema;
 
