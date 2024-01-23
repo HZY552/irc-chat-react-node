@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import socketClient from "socket.io-client";
+import IndexComponent from "./Component/IndexComponent";
 
 const SERVER = "http://0.0.0.0:4000";
 
 function App() {
   // Initialize state to store messages for each channel
   const [channelMessages, setChannelMessages] = useState({});
-
+  console.log(channelMessages)
   useEffect(() => {
     console.log("Connecting to the server...");
     const socket = socketClient(SERVER);
@@ -51,19 +52,7 @@ function App() {
 
   return (
     <div className="App">
-      {Object.keys(channelMessages).map((channel) => (
-        <div key={channel}>
-          <h1>{channel} Channel Messages:</h1>
-          <ul>
-            {channelMessages[channel].map((message, index) => (
-              <li key={index}>
-                <strong>{message.sender}:</strong> {message.content}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
+      <IndexComponent></IndexComponent>
     </div>
   );
 }

@@ -1,34 +1,13 @@
 const express = require('express');
-const Message = require('../models/Message');
 const router = express.Router();
+const messageController = require("../controllers/messageController");
 
-// send route
-router.post('/send-message', async (req, res) => {
-    try {
-        const { sender, receiver, content } = req.body;
-        const newMessage = new Message({ sender, receiver, content });
-        await newMessage.save();
-        res.status(201).send('Message sent successfully');
-    } catch (error) {
-        res.status(500).send('Error sending message: ' + error.message);
-    }
-});
+router.use(express.json());
 
-// get route
-router.get('/get-messages', async (req, res) => {
-    try {
-        const { user1, user2 } = req.query;
-        const messages = await Message.find({
-            $or: [
-                { sender: user1, receiver: user2 },
-                { sender: user2, receiver: user1 }
-            ]
-        }).sort('timestamp');
-        res.status(200).json(messages);
-    } catch (error) {
-        res.status(500).send('Error retrieving messages: ' + error.message);
-    }
-});
-
+router.post('/send_msg_private', messageController.send_Message_Private);
+router.get('/get_all_msg', messageController.getAll_Message_Private);
+router.get('/get_message_by_id/:id', messageController.getMessageById);
+router.get('/get_messages_by_receiver/:receiver', messageController.getMessagesByReceiver);
+router.get('/get_messages_by_sender/:sender', messageController.getMessagesBySender);
 
 module.exports = router;

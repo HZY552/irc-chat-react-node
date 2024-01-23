@@ -10,12 +10,9 @@ const modelMessage = require('../models/Message');
 const mongoose = require('mongoose');
 
 router.get('/', (req, res) => {
-    res.send('Server is running');
-});
-
-
-router.get('/api', function(req, res) {
-    res.send('api index');
+    res.send({
+        "msg" : 'Server is running ',
+    });
 });
 
 router.get('/database_connect', function (req, res) {
@@ -23,24 +20,6 @@ router.get('/database_connect', function (req, res) {
         res.send({
             "msg" : 'Database connected successfully',
         });
-
-        const model = mongoose.model('message',modelMessage);
-
-        const newData = new model({
-            content: 'Hello',
-            channel: 'channel 1',
-            sender: 'user 1',
-            timestamp : '2024-01-23'
-        });
-
-        newData.save()
-            .then(savedData => {
-                console.log('Data saved successfully:', savedData);
-            })
-            .catch(err => {
-                console.error('Error saving data:', err);
-            });
-
     }).catch((err) => {
         res.send({
             "msg" : 'Database connection failed: ' + err.toString(),

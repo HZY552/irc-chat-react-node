@@ -1,36 +1,24 @@
 const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
-const cors = require('cors');
-const indexRouter = require('./routes/index');
-const messageRouter = require('./routes/messageRoutes');
-const adminRoutes = require('./routes/adminRoutes');
+const routes = require('./routes');
+const connectDB = require('./config/db'); // 导入数据库连接函数
 require('dotenv').config();
 
 const app = express();
 const server = http.createServer(app);
+app.use(routes);
+const dbConnection = connectDB();
 
-// Autoriser cors
-const corsOptions = {
-    origin: 'http://0.0.0.0:4001', // React应用的URL和端口
-    methods: ['GET', 'POST']
-};
-
-app.use(cors(corsOptions));
-app.use(indexRouter);
-app.use('/admin', adminRoutes);
-app.use('/message', messageRouter);
-
-const PORT = 4000;
-const STATIC_CHANNELS = ['global_notifications', 'global_chat'];
+const PORT = process.env.PORT;
+const STATIC_CHANNELS = process.env.STATIC_CHANNELS;
 
 const io = socketIo(server, {
     cors: {
-        origin: 'http://0.0.0.0:4001',
-        methods: ['GET', 'POST']
+        origin: process.env.ORIGIN_REACT,
+        methods: process.env.METHODS
     }
 });
-
 
 io.on('connection', (socket) => {
 
@@ -51,6 +39,9 @@ io.on('connection', (socket) => {
 server.listen(PORT, () => {
     console.log(`listening on *:${PORT}`);
 });
+
+
+
 
 
 

@@ -1,0 +1,28 @@
+const express = require('express');
+const indexRouter = require('./routes/index');
+const messageRouter = require('./routes/messageRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const apiRoutes = require('./routes/apiRoutes');
+const cors = require("cors");
+const router = express.Router();
+
+// Autoriser cors
+const corsOptions = {
+    origin: process.env.ORIGIN_REACT, // React应用的URL和端口
+    methods: process.env.METHODS
+};
+
+const errorHandler = (err, req, res, next) => {
+    console.error('Error:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+};
+
+router.use(errorHandler);
+
+router.use(cors(corsOptions));
+router.use(indexRouter);
+router.use('/admin', adminRoutes);
+router.use('/message', messageRouter);
+router.use('/api', apiRoutes);
+
+module.exports = router;

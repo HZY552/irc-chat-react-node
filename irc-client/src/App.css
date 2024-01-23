@@ -1,0 +1,26 @@
+.background-main{
+    background-color: #313338;
+    height: 100vh;
+    overflow: auto;
+}
+
+.w-100-f{
+    width: 100%;
+}
+
+.icon-channel{
+    max-width: 72px;
+    min-width: 72px;
+    padding-top: 12px;
+    background-color: #1e1f22;
+    height: 100vh;
+    overflow: auto;
+}
+
+.list-channel{
+    max-width: 240px;
+    min-width: 240px;
+    background-color: #2b2d31;
+    height: 100vh;
+    overflow: auto;
+}
