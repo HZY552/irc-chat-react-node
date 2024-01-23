@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const authController = require('../middleware/auth');
+
+
+router.use(express.json());
+
+router.post('/register',authController.new_User);
+
+module.exports = router;

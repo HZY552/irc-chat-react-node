@@ -3,6 +3,7 @@ const indexRouter = require('./routes/index');
 const messageRouter = require('./routes/messageRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const apiRoutes = require('./routes/apiRoutes');
+const authRoutes = require('./routes/authRoutes');
 const cors = require("cors");
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use(indexRouter);
 router.use('/admin', adminRoutes);
 router.use('/message', messageRouter);
 router.use('/api', apiRoutes);
+router.use(authRoutes);
 
 module.exports = router;
