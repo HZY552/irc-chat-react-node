@@ -29,6 +29,7 @@ const check_Email_valide = async (email) => {
 
         const domain = email.split('@')[1];
 
+        // check dns (MX)
         function resolveMxAsync(domain) {
             return new Promise((resolve, reject) => {
                 dns.resolveMx(domain, (err, addresses) => {

@@ -4,8 +4,16 @@ const socketIo = require('socket.io');
 const routes = require('./routes');
 const connectDB = require('./config/db'); // 导入数据库连接函数
 require('dotenv').config();
-
+const cors = require('cors');
 const app = express();
+
+app.use(cors({
+    origin: process.env.ORIGIN_REACT, // 允许的源
+    methods: process.env.METHODS, // 允许的HTTP方法
+    credentials: process.env.CREDENTIALS // 允许发送凭证（例如 cookies）
+}));
+
+
 const server = http.createServer(app);
 app.use(routes);
 const dbConnection = connectDB();

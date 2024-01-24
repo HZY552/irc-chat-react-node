@@ -24,3 +24,101 @@
     height: 100vh;
     overflow: auto;
 }
+
+.element-centre{
+    margin: 0 auto;
+}
+
+.h-100-f{
+    min-height: 100vh;
+}
+
+.login-width{
+    min-width: 460px;
+    max-width: 460px;
+    padding: 30px 50px;
+}
+
+.background-element{
+    background-color: #313338;
+}
+
+.box-border{
+    border-radius: 9px;
+}
+
+.text-p{
+    font-size: 0.9rem;
+}
+
+.style-a{
+    text-decoration: none;
+    transition: 0.3s linear all;
+}
+
+.style-a:hover{
+    color: #01a6f8;
+}
+
+.text-w{
+    color: white;
+}
+
+.text-b{
+    color: #01a6f8;
+}
+
+.font-login{
+    background: url("../public/images/font.jpg");
+    background-size: cover;
+}
+
+.error-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    padding: 70px;
+    border-radius: 10px;
+    text-align: center;
+    z-index: 999;
+    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.error-box.show {
+    opacity: 1;
+}
+
+.error-button-container {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.error-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    pointer-events: none; /* 禁止按钮响应鼠标事件 */
+}
+
+.error-button-container:hover .error-button {
+    pointer-events: auto; /* 当容器被悬停时，允许按钮响应鼠标事件 */
+}
+
+.error-button:hover {
+    background-color: #0056b3;
+}
+
+
