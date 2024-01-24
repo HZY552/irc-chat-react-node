@@ -137,7 +137,7 @@ function Login(){
                     />
                     <label className="form-check-label text-w text-p" htmlFor="flexCheckDefault">
                         J'ai lu et accepté{" "}
-                        <a href="#" className="text-w text-p text-b">
+                        <a href="/" className="text-w text-p text-b">
                             les Conditions d'Utilisation
                         </a>
                         .

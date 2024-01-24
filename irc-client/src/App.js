@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import socketClient from "socket.io-client";
 import IndexComponent from "./Component/IndexComponent";
-import LoginComponent from "./Component/LoginComponent";
+import RegisterComponent from "./Component/RegisterComponent";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 const SERVER = "http://0.0.0.0:4000";
@@ -57,7 +57,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<IndexComponent />}></Route>
-          <Route path="/register" element={<LoginComponent />} />
+          <Route path="/register" element={<RegisterComponent />} />
         </Routes>
       </BrowserRouter>
     </div>
