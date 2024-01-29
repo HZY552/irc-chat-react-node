@@ -1,6 +1,6 @@
 import React, { useState, useEffect }from "react";
 import axios from 'axios';
-function Login(){
+function Register(){
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -13,7 +13,6 @@ function Login(){
     const handleInputChange = (e) => {
         const { name, value } = e.target;
 
-        // 根据输入框的名称更新对应的状态
         if (name === "email") {
             setEmail(value);
         } else if (name === "username") {
@@ -33,7 +32,7 @@ function Login(){
             withCredentials: false // 设置为 false，不发送凭证
         })
             .then(response => {
-                console.log(response.data);
+                console.log(response.data.message);
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
@@ -158,4 +157,4 @@ function Login(){
     );
 }
 
-export default Login;
+export default Register;

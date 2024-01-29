@@ -66,3 +66,14 @@ exports.getMessagesBySender = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.getMessageByChannel = async (req,res,next) => {
+    const channel = req.params.sender;
+
+    try {
+        const messages = await model.find({ channel: channel});
+        res.json(messages);
+    } catch (err) {
+        next(err);
+    }
+};

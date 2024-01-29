@@ -3,6 +3,7 @@ import socketClient from "socket.io-client";
 import IndexComponent from "./Component/IndexComponent";
 import RegisterComponent from "./Component/RegisterComponent";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LoginComponent from "./Component/LoginComponent";
 
 const SERVER = "http://0.0.0.0:4000";
 
@@ -58,6 +59,7 @@ function App() {
         <Routes>
           <Route path="/" element={<IndexComponent />}></Route>
           <Route path="/register" element={<RegisterComponent />} />
+          <Route path="/login" element={<LoginComponent />} />
         </Routes>
       </BrowserRouter>
     </div>
