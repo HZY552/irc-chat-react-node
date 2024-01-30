@@ -1,5 +1,7 @@
 import React, { useState, useEffect }from "react";
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
 function Register(){
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
@@ -8,6 +10,7 @@ function Register(){
     const [checkBox, setCheckBox] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const navigate = useNavigate();
 
 
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
@@ -36,6 +39,7 @@ function Register(){
             .then(response => {
                 console.log(response.data.message);
                 setSuccess(response.data.message);
+
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
@@ -54,6 +58,7 @@ function Register(){
 
     const handleClearSuccess = () => {
         setSuccess("");
+        navigate('/login');
     };
 
     useEffect(() => {
@@ -114,7 +119,7 @@ function Register(){
                         value={email}
                         onChange={handleInputChange}
                         placeholder="name@example.com"/>
-                    <label htmlFor="floatingInput">E-MAIL</label>
+                    <label htmlFor="floatingInput">E-mail</label>
                 </div>
                 <div className="form-floating">
                     <input

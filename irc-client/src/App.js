@@ -4,6 +4,8 @@ import IndexComponent from "./Component/IndexComponent";
 import RegisterComponent from "./Component/RegisterComponent";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoginComponent from "./Component/LoginComponent";
+import ChannelComponent from "./Component/ChannelComponent";
+
 
 const SERVER = "http://192.168.56.1:4000";
 
@@ -60,6 +62,7 @@ function App() {
           <Route path="/" element={<IndexComponent />}></Route>
           <Route path="/register" element={<RegisterComponent />} />
           <Route path="/login" element={<LoginComponent />} />
+          <Route path="/channels" element = {<ChannelComponent />} />
         </Routes>
       </BrowserRouter>
     </div>
@@ -68,3 +71,4 @@ function App() {
 }
 
 export default App;
+
