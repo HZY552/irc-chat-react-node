@@ -5,7 +5,7 @@ import RegisterComponent from "./Component/RegisterComponent";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoginComponent from "./Component/LoginComponent";
 
-const SERVER = "http://localhost:4000";
+const SERVER = "http://192.168.56.1:4000";
 
 function App() {
   // Initialize state to store messages for each channel

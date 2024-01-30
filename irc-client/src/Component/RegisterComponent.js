@@ -26,7 +26,7 @@ function Register(){
         }
     };
     const handleButtonClick = () => {
-        axios.post("http://localhost:4000/register", {
+        axios.post("http://192.168.56.1:4000/register", {
             email: email,
             username: username,
             password: password
