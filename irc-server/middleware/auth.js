@@ -50,7 +50,7 @@ const check_Email_valide = async (email) => {
 }
 
 const check_Password_require = (password) => {
-    const pattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$%^&+=!.]).{8,}$/;
+    const pattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$%^&+=!/.]).{8,}$/;
     return pattern.test(password);
 }
 

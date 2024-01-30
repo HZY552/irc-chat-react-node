@@ -7,6 +7,8 @@ function Register(){
     const [confirmPassword, setConfirmPassword] = useState("");
     const [checkBox, setCheckBox] = useState("");
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
 
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
@@ -24,7 +26,7 @@ function Register(){
         }
     };
     const handleButtonClick = () => {
-        axios.post("http://0.0.0.0:4000/register", {
+        axios.post("http://localhost:4000/register", {
             email: email,
             username: username,
             password: password
@@ -33,6 +35,7 @@ function Register(){
         })
             .then(response => {
                 console.log(response.data.message);
+                setSuccess(response.data.message);
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
@@ -47,6 +50,10 @@ function Register(){
     const handleClearError = () => {
         // 清除错误消息
         setError("");
+    };
+
+    const handleClearSuccess = () => {
+        setSuccess("");
     };
 
     useEffect(() => {
@@ -81,6 +88,22 @@ function Register(){
                             <p>{error}</p>
                         </div>
                     </div>
+                )}
+                {success && (
+                <div className={`success-box ${success ? 'show' : ''}`}>
+                    <div className="success-container">
+                        <div className="error-button-container">
+                            <button className="success-button btn btn-secondary" onClick={handleClearSuccess}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor"
+                                     className="bi bi-x-lg" viewBox="0 0 16 16">
+                                    <path
+                                        d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p>{success}</p>
+                    </div>
+                </div>
                 )}
 
                 <div className="form-floating">
