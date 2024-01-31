@@ -11,7 +11,7 @@ const server = http.createServer(app);
 
 // Autoriser cors
 const corsOptions = {
-    origin: 'http://192.168.56.1:4001', // React应用的URL和端口
+    origin: 'http://localhost:4001', // React应用的URL和端口
     methods: ['GET', 'POST']
 };
 
@@ -23,7 +23,7 @@ const STATIC_CHANNELS = ['global_notifications', 'global_chat'];
 
 const io = socketIo(server, {
     cors: {
-        origin: 'http://192.168.56.1:4001',
+        origin: 'http://localhost:4001',
         methods: ['GET', 'POST']
     }
 });

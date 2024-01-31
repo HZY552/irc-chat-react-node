@@ -7,7 +7,7 @@ import LoginComponent from "./Component/LoginComponent";
 import ChannelComponent from "./Component/ChannelComponent";
 
 
-const SERVER = "http://192.168.56.1:4000";
+const SERVER = "http://localhost:4000";
 
 function App() {
   // Initialize state to store messages for each channel
