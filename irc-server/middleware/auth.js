@@ -98,13 +98,7 @@ exports.Login = async (req, res, next) => {
         const isPasswordValid = await bcrypt.compare(password, existingUser.password);
 
         if (isPasswordValid) {
-        
-            if (res.status !== 200 || (req.session.userId === null || req.session.userId === undefined)){
-                return res.status(400).json({ message: 'User already logged in' });
-            };
-
             req.session.userId = existingUser._id;
-
             return res.status(200).json({ message: 'Login successful', userId: req.session.userId});
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
