@@ -141,4 +141,25 @@
     background-color: #0056b3;
 }
 
-
+.form-control2{
+    position: absolute;
+    bottom: 0px;
+    width: 59.7%;
+    height: 40px;
+    padding-left: 20px;
+    color:#ffffff;
+    background-color:#424549 ;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+.button-control{
+    position: absolute;
+    right:0;
+    width: 20%;
+    bottom: 0px;
+    height: 40px;
+    color:#ffffff;
+    background-color:#424549 ;
+    border-radius: 4px;
+    box-sizing: border-box;
+}

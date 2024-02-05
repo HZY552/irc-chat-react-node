@@ -93,14 +93,14 @@ function Index(){
             </div>
             <input
                 type="text"
-                className="form-control"
+                className="form-control2"
                 placeholder="Message"
                 value={msg}
                 name="msg"
                 onChange={handleInputChange}
             ></input>
             <button
-                className="btn btn-lg btn-primary btn-block"
+                className="button-control"
                 type="button"
                 onClick={handleButtonClick}
                 disabled={isButtonDisabled}>
