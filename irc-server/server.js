@@ -1,4 +1,5 @@
 const express = require('express');
+const session = require('express-session');
 const http = require('http');
 const socketIo = require('socket.io');
 const cors = require('cors');
@@ -11,11 +12,16 @@ const server = http.createServer(app);
 
 // Autoriser cors
 const corsOptions = {
-    origin: 'http://localhost:4001', // React应用的URL和端口
+    origin: 'http://localhost:4001', // React
     methods: ['GET', 'POST']
 };
 
 app.use(cors(corsOptions));
+app.use(session({
+    secret: 'REDACTED',
+    resave: false,
+    saveUninitialized: false,
+}));
 app.use(routes);
 
 const PORT = 4000;

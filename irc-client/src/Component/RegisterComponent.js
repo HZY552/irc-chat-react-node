@@ -1,5 +1,5 @@
-import React, { useState, useEffect }from "react";
 import axios from 'axios';
+import React, { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 
 function Register(){
@@ -29,7 +29,7 @@ function Register(){
         }
     };
     const handleButtonClick = () => {
-        axios.post("http://192.168.56.1:4000/register", {
+        axios.post("http://localhost:4000/register", {
             email: email,
             username: username,
             password: password
@@ -84,7 +84,7 @@ function Register(){
                             <div className="error-button-container">
                                 <button className="error-button btn btn-secondary" onClick={handleClearError}>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                                         className="bi bi-x-lg" viewBox="0 0 16 16">
+                                        className="bi bi-x-lg" viewBox="0 0 16 16">
                                         <path
                                             d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
                                     </svg>
@@ -100,7 +100,7 @@ function Register(){
                         <div className="error-button-container">
                             <button className="success-button btn btn-secondary" onClick={handleClearSuccess}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor"
-                                     className="bi bi-x-lg" viewBox="0 0 16 16">
+                                    className="bi bi-x-lg" viewBox="0 0 16 16">
                                     <path
                                         d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
                                 </svg>

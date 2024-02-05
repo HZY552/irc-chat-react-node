@@ -90,8 +90,18 @@ exports.Login = async (req, res, next) => {
 
         const checkUserEmail = await check_Email_valide(email);
         const existingUser = await check_ExistingUser(email);
+
         if (!checkUserEmail || !existingUser){
             return res.status(400).json({ message: 'User email not exists' });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, existingUser.password);
+
+        if (isPasswordValid) {
+            req.session.userId = existingUser._id;
+            return res.status(200).json({ message: 'Login successful' });
+        } else {
+            return res.status(400).json({ message: 'Incorrect password' });
         }
 
 
@@ -99,5 +109,3 @@ exports.Login = async (req, res, next) => {
         next(err);
     }
 }
-
-
