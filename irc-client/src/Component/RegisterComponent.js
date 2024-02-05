@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 function Register(){
     const [email, setEmail] = useState("");
-    const [username, setUsername] = useState("");
+    const [nickname, setNickname] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [checkBox, setCheckBox] = useState("");
@@ -20,8 +20,8 @@ function Register(){
 
         if (name === "email") {
             setEmail(value);
-        } else if (name === "username") {
-            setUsername(value);
+        } else if (name === "nickname") {
+            setNickname(value);
         } else if (name === "password") {
             setPassword(value);
         } else if (name === "confirmPassword") {
@@ -31,7 +31,7 @@ function Register(){
     const handleButtonClick = () => {
         axios.post("http://localhost:4000/register", {
             email: email,
-            username: username,
+            nickname: nickname,
             password: password
         }, {
             withCredentials: false // 设置为 false，不发送凭证
@@ -64,13 +64,13 @@ function Register(){
     useEffect(() => {
         const isValid =
             email.trim() !== "" &&
-            username.trim() !== "" &&
+            nickname.trim() !== "" &&
             password.trim() !== "" &&
             password === confirmPassword &&
             checkBox;
 
         setIsButtonDisabled(!isValid);
-    }, [email, username, password, confirmPassword, checkBox]);
+    }, [email, nickname, password, confirmPassword, checkBox]);
 
     return (
         <main className="form-signin w-100 d-flex flex-column justify-content-center align-content-center m-auto h-100-f font-login">
@@ -125,8 +125,8 @@ function Register(){
                     <input
                         type="text"
                         className="form-control"
-                        name="username"
-                        value={username}
+                        name="nickname"
+                        value={nickname}
                         onChange={handleInputChange}
                         placeholder="Nom d'utilisateur"
                     />

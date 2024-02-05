@@ -6,6 +6,7 @@ const authController = require('../middleware/auth');
 router.use(express.json());
 
 router.post('/register',authController.new_User);
-router.post('/login',authController.Login)
+router.post('/login',authController.Login);
+router.post('/update_user_nickname',authController.Update_Nickname);
 
 module.exports = router;
