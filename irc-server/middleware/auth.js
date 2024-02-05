@@ -103,8 +103,6 @@ exports.Login = async (req, res, next) => {
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }
-
-
     }catch (err){
         next(err);
     }
