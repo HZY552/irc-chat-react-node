@@ -99,7 +99,7 @@ exports.Login = async (req, res, next) => {
 
         if (isPasswordValid) {
             req.session.userId = existingUser._id;
-            return res.status(200).json({ message: 'Login successful' });
+            return res.status(200).json({ message: 'Login successful', userId: req.session.userId});
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }

@@ -7,10 +7,7 @@ function Login(){
     const [password, setPassword] = useState("");
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
-    const [success,setSuccess] = useState("");
     const navigate = useNavigate();
-
-
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -28,7 +25,6 @@ function Login(){
     };
 
     const handleClearSuccess = () => {
-        setSuccess("");
         navigate('/');
     };
 
@@ -41,8 +37,8 @@ function Login(){
         })
             .then(response => {
                 console.log(response.data);
-                setSuccess(response.data.message);
-                handleClearSuccess()
+                const userId = response.data.userId;
+                handleClearSuccess();
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
@@ -85,6 +81,7 @@ function Login(){
                 </div>
             )}
             
+            
             <div className="form-floating">
                 <input
                     type="email"
@@ -111,7 +108,7 @@ function Login(){
             <button
                 className="btn btn-primary w-100 py-2"
                 type="submit"
-                onClick={handleButtonClick()}
+                onClick={handleButtonClick}
                 disabled={isButtonDisabled}
             >
                 Continuer
