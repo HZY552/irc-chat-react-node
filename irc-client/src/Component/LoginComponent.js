@@ -1,11 +1,17 @@
 import React, {useEffect, useState} from "react";
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
 
 function Login(){
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
+    const [success,setSuccess] = useState("");
+    const navigate = useNavigate();
+
+
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -22,8 +28,13 @@ function Login(){
         setError("");
     };
 
+    const handleClearSuccess = () => {
+        setSuccess("");
+        navigate('/');
+    };
+
     const handleButtonClick = () => {
-        axios.post("http://192.168.56.1:4000/login", {
+        axios.post("http://localhost:4000/login", {
             email: email,
             password: password
         }, {
@@ -31,6 +42,8 @@ function Login(){
         })
             .then(response => {
                 console.log(response.data);
+                setSuccess(response.data.message);
+                handleClearSuccess()
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
@@ -72,7 +85,7 @@ function Login(){
                     </div>
                 </div>
             )}
-
+            
             <div className="form-floating">
                 <input
                     type="email"
@@ -82,17 +95,6 @@ function Login(){
                     onChange={handleInputChange}
                     placeholder="name@example.com"/>
                 <label htmlFor="floatingInput">E-mail</label>
-            </div>
-            <div className="form-floating">
-                <input
-                    type="text"
-                    className="form-control"
-                    name="username"
-                    //value={username}
-                    onChange={handleInputChange}
-                    placeholder="Nom d'utilisateur"
-                />
-                <label htmlFor="floatingInput">Nom d'utilisateur</label>
             </div>
             <div className="form-floating">
                 <input
@@ -110,7 +112,7 @@ function Login(){
             <button
                 className="btn btn-primary w-100 py-2"
                 type="submit"
-                onClick={handleButtonClick}
+                onClick={handleButtonClick()}
                 disabled={isButtonDisabled}
             >
                 Continuer
