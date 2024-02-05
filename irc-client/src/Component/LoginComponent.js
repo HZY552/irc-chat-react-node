@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from "react";
 import axios from 'axios';
+import React, { useEffect, useState } from "react";
 
 function Login(){
     const [email, setEmail] = useState("");
@@ -23,7 +23,7 @@ function Login(){
     };
 
     const handleButtonClick = () => {
-        axios.post("http://192.168.56.1:4000/login", {
+        axios.post("http://localhost:4000/login", {
             email: email,
             password: password
         }, {
