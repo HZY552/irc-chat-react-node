@@ -5,6 +5,7 @@ function Logout(){
         .then(response => {
             console.log(response.data);
             document.cookie = `userId=`;
+            document.cookie = `_token=`;
             window.location.href = "/";
         })
         .catch(error => {

@@ -1,7 +1,9 @@
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const dns = require('dns');
-const session = require('express-session');
+const jwt = require('jsonwebtoken'); // 引入jsonwebtoken
+const SECRET_KEY = 'REDACTED';
+
 const check_ExistingUser = async (email) => {
     try {
         return await User.findOne({ email });
@@ -18,7 +20,7 @@ const hashed_Password = async (password) => {
     }
 }
 
-const check_Email_valide = async (email) => {
+const check_Email_valid = async (email) => {
     try {
         const emailRegex = /^[A-Za-z0-9+_.-]+@(.+)$/;
         const isValidEmail = emailRegex.test(email);
@@ -58,7 +60,7 @@ exports.new_User = async (req, res, next) => {
     try {
         const { nickname, password, email } = req.body;
 
-        const checkUserEmail = await check_Email_valide(email);
+        const checkUserEmail = await check_Email_valid(email);
         if (!checkUserEmail) {
             return res.status(400).json({ message: 'User email not exists' });
         }
@@ -88,7 +90,7 @@ exports.Login = async (req, res, next) => {
     try {
         const { password, email } = req.body;
 
-        const checkUserEmail = await check_Email_valide(email);
+        const checkUserEmail = await check_Email_valid(email);
         const existingUser = await check_ExistingUser(email);
 
         if (!checkUserEmail || !existingUser) {
@@ -98,34 +100,32 @@ exports.Login = async (req, res, next) => {
         const isPasswordValid = await bcrypt.compare(password, existingUser.password);
 
         if (isPasswordValid) {
+            // 生成JWT
+            const token = jwt.sign({ userId: existingUser._id }, SECRET_KEY, { expiresIn: '1h' });
 
-            req.session.userId = existingUser._id;
-
-            return res.status(200).json({ message: 'Login successful', userId: req.session.userId });
+            return res.status(200).json({ message: 'Login successful', token });
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }
     } catch (err) {
         next(err);
     }
-}
+};
 
-exports.checkSession = (req, res, next) => {
-    const session = req.session;
-    console.log(session);
-    try {
-        if (!session || session.expiresAt < new Date()) {
-            return res.status(401).json({ message: 'Session expired or not found' });
-        }
-        
-        const SESSION_EXPIRY_TIME = 3600000; // 1 hour
-        session.expiresAt = new Date(Date.now() + SESSION_EXPIRY_TIME);
-    
-        res.status(200).json({ message: 'Session valid', expiresAt: session.expiresAt });
-    }catch(err){
-        next(err);
-    }
-}
+exports.authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    console.log(authHeader);
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+
+    jwt.verify(token, SECRET_KEY, (err, user) => {
+        if (err) return res.sendStatus(403); // Invalid token
+        req.user = user;
+        next();
+    });
+
+    res.status(200).json({ message: 'Token verified successfully' });
+};
 
 exports.Update_Nickname = async (req, res, next) => {
     try {
@@ -144,14 +144,10 @@ exports.Update_Nickname = async (req, res, next) => {
 };
 
 exports.Logout = (req, res, next) => {
-    try {
-        req.session.destroy((err) => {
-            if (err) {
-                throw err;
-            }
-            res.status(200).json({ message: 'Logout successful' });
-        });
-    } catch (err) {
-        next(err);
-    }
+    // 让前端删除token
+    res.status(200).json({ message: 'Logout successful' });
 };
+
+// app.get('/protected-route', authenticateToken, (req, res) => {
+//     // 受保护的路由逻辑
+// });

@@ -8,7 +8,7 @@ router.use(express.json());
 router.post('/register',authController.new_User);
 router.post('/login',authController.Login);
 router.post('/update_user_nickname',authController.Update_Nickname);
-router.get('/checksession',authController.checkSession);
+router.post('/authenticateToken',authController.authenticateToken);
 router.get('/logout',authController.Logout);
 
 module.exports = router;

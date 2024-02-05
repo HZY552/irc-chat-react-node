@@ -27,12 +27,17 @@ function Index(){
     };
 
     const checkSession = () => {
-        axios.get("http://localhost:4000/checksession")
+
+        const token = Cookies.get("_token");
+        console.log(token);
+
+        axios.post("http://localhost:4000/authenticateToken",{},{
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
             .then(response => {
                 console.log(response.data);
-                if (response.data.userId === undefined || response.data.userId === "") {
-                    //redirect_to_login();
-                }
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {

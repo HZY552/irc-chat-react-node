@@ -7,7 +7,7 @@ import LogoutComponent from "./Component/LogoutComponent";
 import RegisterComponent from "./Component/RegisterComponent";
 
 
-const SERVER = "http://localhost:4000";
+// const SERVER = "http://localhost:4000";
 
 function App() {
 

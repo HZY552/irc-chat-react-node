@@ -23,7 +23,7 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true, // 减少客户端脚本XSS攻击的机会
-        secure: true, // 在HTTPS环境中使用cookie
+        secure: false, // 在HTTPS环境中使用cookie
         maxAge: 3600000, // 设置cookie过期时间
     },
 }));

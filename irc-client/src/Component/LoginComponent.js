@@ -39,6 +39,7 @@ function Login(){
             .then(response => {
                 console.log(response.data);
                 document.cookie = `userId=${response.data.userId}`;
+                document.cookie = `_token=${response.data.token}`;
                 handleClearSuccess();
                 
             })
