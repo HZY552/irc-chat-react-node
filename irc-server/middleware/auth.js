@@ -56,7 +56,7 @@ const check_Password_require = (password) => {
 
 exports.new_User = async (req, res, next) => {
     try {
-        const { username, password, email } = req.body;
+        const { nickname, password, email } = req.body;
 
         const checkUserEmail = await check_Email_valide(email);
         if (!checkUserEmail){
@@ -75,7 +75,7 @@ exports.new_User = async (req, res, next) => {
 
         const role = ["ROLE_USER"];
         const hashedPassword = await hashed_Password(password);
-        const newUser = new User({ username, password: hashedPassword, email , role });
+        const newUser = new User({ nickname, password: hashedPassword, email , role });
         await newUser.save();
 
         res.status(201).json({ message: 'User registered successfully' });
@@ -99,7 +99,7 @@ exports.Login = async (req, res, next) => {
 
         if (isPasswordValid) {
             req.session.userId = existingUser._id;
-            return res.status(200).json({ message: 'Login successful' });
+            return res.status(200).json({ message: 'Login successful', userId : req.session.userId });
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }
@@ -107,3 +107,19 @@ exports.Login = async (req, res, next) => {
         next(err);
     }
 }
+
+exports.Update_Nickname = async (req, res, next) => {
+    try{
+        const { nickname } = req.body;
+        const userId = req.session.userId;
+
+        if (!userId){
+            return res.status(400).json({ message: 'User not logged in' });
+        }
+
+        await User.updateOne({ _id: userId }, { nickname });
+        res.status(200).json({ message: 'Nickname updated successfully' });
+    }catch (err){
+        next(err);
+    }
+};
