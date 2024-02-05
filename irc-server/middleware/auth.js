@@ -1,11 +1,11 @@
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const dns = require('dns');
-
+const session = require('express-session');
 const check_ExistingUser = async (email) => {
     try {
         return await User.findOne({ email });
-    }catch (err){
+    } catch (err) {
         throw err;
     }
 }
@@ -44,7 +44,7 @@ const check_Email_valide = async (email) => {
 
         const mxRecords = await resolveMxAsync(domain);
         return !!(mxRecords && mxRecords.length > 0);
-    }catch (err){
+    } catch (err) {
         throw err;
     }
 }
@@ -59,23 +59,23 @@ exports.new_User = async (req, res, next) => {
         const { nickname, password, email } = req.body;
 
         const checkUserEmail = await check_Email_valide(email);
-        if (!checkUserEmail){
+        if (!checkUserEmail) {
             return res.status(400).json({ message: 'User email not exists' });
         }
 
         const existingUser = await check_ExistingUser(email);
-        if (existingUser){
+        if (existingUser) {
             return res.status(400).json({ message: 'User email already exists' });
         }
 
         const check_password_require = check_Password_require(password);
-        if (!check_password_require){
+        if (!check_password_require) {
             return res.status(400).json({ message: 'Password does not meet requirements' });
         }
 
         const role = ["ROLE_USER"];
         const hashedPassword = await hashed_Password(password);
-        const newUser = new User({ nickname, password: hashedPassword, email , role });
+        const newUser = new User({ nickname, password: hashedPassword, email, role });
         await newUser.save();
 
         res.status(201).json({ message: 'User registered successfully' });
@@ -85,47 +85,73 @@ exports.new_User = async (req, res, next) => {
 }
 
 exports.Login = async (req, res, next) => {
-    try{
+    try {
         const { password, email } = req.body;
 
         const checkUserEmail = await check_Email_valide(email);
         const existingUser = await check_ExistingUser(email);
 
-        if (!checkUserEmail || !existingUser){
+        if (!checkUserEmail || !existingUser) {
             return res.status(400).json({ message: 'User email not exists' });
         }
 
         const isPasswordValid = await bcrypt.compare(password, existingUser.password);
 
         if (isPasswordValid) {
-        
-            if (res.status !== 200 || (req.session.userId === null || req.session.userId === undefined)){
-                return res.status(400).json({ message: 'User already logged in' });
-            };
 
             req.session.userId = existingUser._id;
 
-            return res.status(200).json({ message: 'Login successful', userId: req.session.userId});
+            return res.status(200).json({ message: 'Login successful', userId: req.session.userId });
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }
-    }catch (err){
+    } catch (err) {
+        next(err);
+    }
+}
+
+exports.checkSession = (req, res, next) => {
+    const session = req.session;
+    console.log(session);
+    try {
+        if (!session || session.expiresAt < new Date()) {
+            return res.status(401).json({ message: 'Session expired or not found' });
+        }
+        
+        const SESSION_EXPIRY_TIME = 3600000; // 1 hour
+        session.expiresAt = new Date(Date.now() + SESSION_EXPIRY_TIME);
+    
+        res.status(200).json({ message: 'Session valid', expiresAt: session.expiresAt });
+    }catch(err){
         next(err);
     }
 }
 
 exports.Update_Nickname = async (req, res, next) => {
-    try{
+    try {
         const { nickname } = req.body;
         const userId = req.session.userId;
 
-        if (!userId){
+        if (!userId) {
             return res.status(400).json({ message: 'User not logged in' });
         }
 
         await User.updateOne({ _id: userId }, { nickname });
         res.status(200).json({ message: 'Nickname updated successfully' });
-    }catch (err){
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.Logout = (req, res, next) => {
+    try {
+        req.session.destroy((err) => {
+            if (err) {
+                throw err;
+            }
+            res.status(200).json({ message: 'Logout successful' });
+        });
+    } catch (err) {
         next(err);
     }
 };

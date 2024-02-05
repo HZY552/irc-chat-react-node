@@ -1,5 +1,7 @@
 import axios from "axios";
+import Cookies from "js-cookie";
 import React, { useEffect, useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import io from "socket.io-client";
 
 const SERVER = "http://localhost:4000";
@@ -8,6 +10,7 @@ function Index(){
     const [msg, setMsg] = useState("");
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -17,58 +20,90 @@ function Index(){
     };
 
     const handleClearError = () => {
+        if (error === "Please login first"){
+            redirect_to_login();
+        }
         setError("");
+    };
+
+    const checkSession = () => {
+        axios.get("http://localhost:4000/checksession")
+            .then(response => {
+                console.log(response.data);
+                if (response.data.userId === undefined || response.data.userId === "") {
+                    //redirect_to_login();
+                }
+            })
+            .catch(error => {
+                if (error.response && error.response.data && error.response.data.message) {
+                    const errorMessage = error.response.data.message;
+                    setError(errorMessage);
+                } else {
+                    setError(error.message);
+                }
+        })
     };
 
     const handleButtonClick = () => {
         const socket = io(SERVER);
-
-        socket.emit("send-message", {
-            sender : "user1",
-            receiver : "user2",
-            content : msg,
-            channel : "Private"
-        });
-
-        socket.on("message-sent", () => {
-            axios.post("http://localhost:4000/message/send_msg_private", {
-                sender: "user1",
-                receiver: "user2",
-                content: msg,
-                channel: "Private"
-            }, {
-                withCredentials: false
-            })
-                .then(response => {
-                    console.log(response.data);
+        const userId = Cookies.get("userId");
+        if (userId !== undefined && userId !== "") {
+            socket.emit("send-message", {
+                sender : "user1",
+                receiver : "user2",
+                content : msg,
+                channel : "Private"
+            });
+    
+            socket.on("message-sent", () => {
+                axios.post("http://localhost:4000/message/send_msg_private", {
+                    sender: "user1",
+                    receiver: "user2",
+                    content: msg,
+                    channel: "Private"
+                }, {
+                    withCredentials: false
                 })
-                .catch(error => {
-                    if (error.response && error.response.data && error.response.data.message) {
-                        const errorMessage = error.response.data.message;
-                        setError(errorMessage);
-                    } else {
-                        setError(error.message);
-                    }
-            })
-        });
+                    .then(response => {
+                        console.log(response.data);
+                    })
+                    .catch(error => {
+                        if (error.response && error.response.data && error.response.data.message) {
+                            const errorMessage = error.response.data.message;
+                            setError(errorMessage);
+                        } else {
+                            setError(error.message);
+                        }
+                })
+            });
+    
+            socket.on("error", (errorMessage) => {
+                setError(errorMessage);
+            });
+    
+            socket.on("disconnect", () => {
+                // Handle the disconnection from the server
+                console.log("Disconnected from server");
+                // Add any additional logic here
+            });
+    
+            setMsg("");
+        }else{
+            setError("Please login first");
+        }
 
-        socket.on("error", (errorMessage) => {
-            setError(errorMessage);
-        });
-
-        socket.on("disconnect", () => {
-            // Handle the disconnection from the server
-            console.log("Disconnected from server");
-            // Add any additional logic here
-        });
-
-        setMsg("");
+        
     };
+
+    const redirect_to_login = () => {
+        navigate("/login");
+    }
 
     useEffect(() => {
         const isValid =
-            msg.trim() !== "";;
+            msg.trim() !== "";
         setIsButtonDisabled(!isValid);
+        checkSession();
     }, [msg]);
 
 
