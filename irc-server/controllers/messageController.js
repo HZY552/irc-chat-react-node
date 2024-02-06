@@ -8,12 +8,14 @@ exports.send_Message_Private = async (req, res, next) => {
     const content = req.body.content;
     const sender = req.body.sender;
     const receiver = req.body.receiver;
-
+    const channel = "private";
     try {
         const newData = new model({
             content: content,
             sender: sender,
-            receiver : receiver,
+            receiver: receiver,
+            timestamp: new Date(), // Add current timestamp
+            channel: channel
         });
         const savedData = await newData.save();
         res.json({
@@ -26,10 +28,13 @@ exports.send_Message_Private = async (req, res, next) => {
 };
 
 exports.getAll_Message_Private = async (req, res, next) => {
-    try{
-        const messages = await model.find();
+    const user = req.query.user;
+    console.log(user);
+    try {
+        const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
+        console.log(messages);
         res.json(messages);
-    }catch (err){
+    } catch (err) {
         next(err);
     }
 };
@@ -46,10 +51,11 @@ exports.getMessageById = async (req, res, next) => {
 };
 
 exports.getMessagesByReceiver = async (req, res, next) => {
-    const receiver = req.params.receiver;
+    const sender = req.query.sender;
+    const receiver = req.query.receiver;
 
     try {
-        const messages = await model.find({ receiver: receiver });
+        const messages = await model.find({ sender: sender,receiver: receiver });
         res.json(messages);
     } catch (err) {
         next(err);
@@ -57,10 +63,10 @@ exports.getMessagesByReceiver = async (req, res, next) => {
 };
 
 exports.getMessagesBySender = async (req, res, next) => {
-    const sender = req.params.sender;
-
+    const sender = req.query.sender;
+    const receiver = req.query.receiver;
     try {
-        const messages = await model.find({ sender: sender });
+        const messages = await model.find({ sender: sender, receiver: receiver });
         res.json(messages);
     } catch (err) {
         next(err);

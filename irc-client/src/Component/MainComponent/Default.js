@@ -7,13 +7,27 @@ import io from "socket.io-client";
 const SERVER = "http://localhost:4000";
 
 function Index() {
-    const [msg, setMsg] = useState("");
-    const [message_send, setMessage_send] = useState([]); // [message, setMessage]
-    const [message_received, setMessage_received] = useState([]); // [message, setMessage]
+    const [msg, setMsg] = useState("/init");
+    const [messages, setMessages] = useState([]);
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
     const socket = useRef(null);
+    const [received, setReceived] = useState("");
+
+    const get_messages_by_user = (nickname) => {
+        axios.get(`${SERVER}/message/get_all_msg_private?user=${encodeURIComponent(nickname)}`)
+        .then(response => {
+            setMessages(prevMessages => [...prevMessages, ...response.data]);
+            console.log(response.data);
+        })
+        .catch(error => {
+            setError(error.response?.data?.message || error.message);
+        });
+    };
+
+    useEffect(() => {get_messages_by_user(Cookies.get("_nickname"));}, []);
+    
 
     useEffect(() => {
         // 初始化socket连接
@@ -26,11 +40,11 @@ function Index() {
         } else {
             setError("Please login first");
         }
-
+        
         // 监听消息
         socket.current.on('message-received', (data) => {
-            console.log('Message received:', data);
-            setMessage_received(prevMessages => [...prevMessages, data]);
+            //console.log('Message received:', data);
+            setMessages(prevMessages => [...prevMessages, data]);
         });
 
         socket.current.on("error", (errorMessage) => {
@@ -59,7 +73,7 @@ function Index() {
             }
         })
         .then(response => {
-            console.log(response.data);
+            //console.log(response.data);
         })
         .catch(error => {
             const message = error.response?.data?.message || error.message;
@@ -78,6 +92,7 @@ function Index() {
     useEffect(() => {
         // 更新发送按钮状态
         setIsButtonDisabled(msg.trim() === "");
+        
     }, [msg]);
 
     const handleInputChange = (e) => {
@@ -89,17 +104,51 @@ function Index() {
         if (nickname && msg.trim()) {
             const messageData = {
                 sender: nickname,
-                receiver: "ZEYU hou2#151", // 仅作示例，实际应用中receiver应动态指定
-                content: msg
+                receiver: received, // 仅作示例，实际应用中receiver应动态指定
+                content: msg,
             };
             
-            socket.current.emit('send-message', messageData);
+            const isFirstCharBackslash = msg.trim().startsWith("/");
+            if (!isFirstCharBackslash) {
+                //saveMessage(messageData);
+                console.log("Command not ok");
+                console.log(received);
+                if (received !== "" && received !== undefined && received !== nickname) {
+                    socket.current.emit('send-message', messageData);
+                    setMessages(prevMessages => [...prevMessages, messageData]);
+                    setMsg(""); // 清空输入框
+                    saveMessage(messageData);
+                }
+                
+                
+            } else {
+                
+                // Perform actions based on the command
 
-            setMessage_send(prevMessages => [...prevMessages, messageData]);
-            setMsg(""); // 清空输入框
+                console.log("Command ok");
+                const command = msg.trim().substring(1);
+                const username = command.split(" ")[1];
+                setReceived(username);
+                console.log(received);
+                console.log(username);
+                setMsg("");
+            }
+                
+            
         } else {
-            setError("Please provide a valid message.");
+            setError("Please provide a valid message. or receiver is not valid or empty.");
         }
+        
+    };
+
+    const saveMessage = (messageData) => {
+        axios.post(`${SERVER}/message/send_msg_private`, messageData)
+        .then(response => {
+            //console.log(response.data.msg);
+        })
+        .catch(error => {
+            setError(error.response?.data?.message || error.message);
+        });
     };
 
     const handleClearError = () => {
@@ -119,21 +168,19 @@ function Index() {
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
                     <div className="div-msg">
-                        {message_send.map((msg, index) => (
-                            <p>{msg.receiver + " : " + msg.content}</p>
+                        {messages.map((msg, index) => (
+                            <p key={index} style={{ backgroundColor: msg.sender === Cookies.get("_nickname") ? 'white' : 'blue', color: msg.sender === Cookies.get("_nickname") ? 'black' : 'white' }}>{msg.content}</p>
                         ))}
                     </div>
-                    
                 </div>
             </div>
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
                     <div className="div-msg">
-                        {message_received.map((msg, index) => (
-                            <p className="r-s">{msg.sender + " : " + msg.content}</p>
-                        ))}
+                        {/* {message_received.map((msg, index) => (
+                            <p className="r-s" key={index}>{msg.sender + " : " + msg.content}</p>
+                        ))} */}
                     </div>
-                    
                 </div>
             </div>
             <input
