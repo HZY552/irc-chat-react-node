@@ -7,23 +7,27 @@ import io from "socket.io-client";
 const SERVER = "http://localhost:4000";
 
 function Index() {
-    const [msg, setMsg] = useState("");
-    const [message_send, setMessage_send] = useState([]); // [message, setMessage]
-    const [message_received, setMessage_received] = useState([]); // [message, setMessage]
+    const [msg, setMsg] = useState("/init");
+    const [messages, setMessages] = useState([]);
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
     const socket = useRef(null);
-    const [nickname, setNickname] = useState("");
+    const [received, setReceived] = useState("");
 
-    const handleInputNickname = (e) => {
-        const { name, value } = e.target;
-
-        if (name === "nickname") {
-            setNickname(value);
-        }
+    const get_messages_by_user = (nickname) => {
+        axios.get(`${SERVER}/message/get_all_msg_private?user=${encodeURIComponent(nickname)}`)
+        .then(response => {
+            setMessages(prevMessages => [...prevMessages, ...response.data]);
+            console.log(response.data);
+        })
+        .catch(error => {
+            setError(error.response?.data?.message || error.message);
+        });
     };
 
+    useEffect(() => {get_messages_by_user(Cookies.get("_nickname"));}, []);
+    
 
     useEffect(() => {
         // 初始化socket连接
@@ -36,11 +40,11 @@ function Index() {
         } else {
             setError("Please login first");
         }
-
+        
         // 监听消息
         socket.current.on('message-received', (data) => {
-            console.log('Message received:', data);
-            setMessage_received(prevMessages => [...prevMessages, data]);
+            //console.log('Message received:', data);
+            setMessages(prevMessages => [...prevMessages, data]);
         });
 
         socket.current.on("error", (errorMessage) => {
@@ -69,7 +73,7 @@ function Index() {
             }
         })
         .then(response => {
-            console.log(response.data);
+            //console.log(response.data);
         })
         .catch(error => {
             const message = error.response?.data?.message || error.message;
@@ -87,12 +91,20 @@ function Index() {
 
     useEffect(() => {
         // 更新发送按钮状态
-         const isValid = nickname.trim() !== "";
-        setIsButtonDisabled(!isValid);
+        setIsButtonDisabled(msg.trim() === "");
+        
     }, [msg]);
 
     const handleInputChange = (e) => {
         setMsg(e.target.value);
+    };
+
+    const ActualDate = () => {
+        const currentDate = new Date();
+        const formattedDate = `${currentDate.toLocaleDateString()} ${currentDate.toLocaleTimeString()}`;
+        return (
+            <span className="date">{formattedDate}</span>
+        );
     };
 
     const handleButtonClick = () => {
@@ -100,17 +112,51 @@ function Index() {
         if (nickname && msg.trim()) {
             const messageData = {
                 sender: nickname,
-                receiver: "ZEYU hou2#151", // 仅作示例，实际应用中receiver应动态指定
-                content: msg
+                receiver: received, // 仅作示例，实际应用中receiver应动态指定
+                content: msg,
             };
             
-            socket.current.emit('send-message', messageData);
+            const isFirstCharBackslash = msg.trim().startsWith("/");
+            if (!isFirstCharBackslash) {
+                //saveMessage(messageData);
+                console.log("Command not ok");
+                console.log(received);
+                if (received !== "" && received !== undefined && received !== nickname) {
+                    socket.current.emit('send-message', messageData);
+                    setMessages(prevMessages => [...prevMessages, messageData]);
+                    setMsg(""); // 清空输入框
+                    saveMessage(messageData);
+                }
+                
+                
+            } else {
+                
+                // Perform actions based on the command
 
-            setMessage_send(prevMessages => [...prevMessages, messageData]);
-            setMsg(""); // 清空输入框
+                console.log("Command ok");
+                const command = msg.trim().substring(1);
+                const username = command.split(" ")[1];
+                setReceived(username);
+                console.log(received);
+                console.log(username);
+                setMsg("");
+            }
+                
+            
         } else {
-            setError("Please provide a valid message.");
+            setError("Please provide a valid message. or receiver is not valid or empty.");
         }
+        
+    };
+
+    const saveMessage = (messageData) => {
+        axios.post(`${SERVER}/message/send_msg_private`, messageData)
+        .then(response => {
+            //console.log(response.data.msg);
+        })
+        .catch(error => {
+            setError(error.response?.data?.message || error.message);
+        });
     };
 
     const handleClearError = () => {
@@ -118,76 +164,63 @@ function Index() {
     };
 
     return (
-        <div className="d-flex">
-                {error && (
-                    <main className="form-signin w-100 d-flex flex-column justify-content-center align-content-center m-auto h-100-f font-login">
-                        <div className="background-blur"></div>
-                        <div className="w-100 element-centre d-flex flex-column justify-content-center align-content-center gap-4 background-element login-width box-border }`">
-                            
-                            
-                            <div className="form-floating">
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    name="nickname"
-                                    value={nickname}
-                                    onChange={handleInputNickname}
-                                    placeholder="Nom d'utilisateur"
-                                    
-                                />
-                                <label htmlFor="floatingInput">Nom d'utilisateur</label>
-                            </div>
-                            <button
-                                className="btn btn-primary w-40 py-2 form-button"
-                                type="submit"
-                                onClick={handleButtonClick}
-                                disabled={isButtonDisabled}
-                                >
-                            Continuer
-                        </button>
-                        </div>
-                        
-                    </main>
-                    
-                )}
-
-                <div className="d-flex" id="send_div">
-                    <div className="d-flex">
-                        <div className="div-msg">
-                            {message_send.map((msg, index) => (
-                                <p>{msg.receiver + " : " + msg.content}</p>
-                            ))}
-                        </div>
-                        
-                    </div>
-                </div>
-                <div className="d-flex" id="send_div">
-                    <div className="d-flex">
-                        <div className="div-msg">
-                            {message_received.map((msg, index) => (
-                                <p className="r-s">{msg.sender + " : " + msg.content}</p>
-                            ))}
-                        </div>
-                        
-                    </div>
-                </div>
-                <input
-                    type="text"
-                    className="form-control2"
-                    placeholder="Message"
-                    value={msg}
-                    name="msg"
-                    onChange={handleInputChange}
-                />
-                <button
-                    className="button-control"
-                    type="button"
-                    onClick={handleButtonClick}
-                    disabled={isButtonDisabled}>
-                    Send
+        <div className="d-flex flex-row justify-content-center align-content-center w-100-f background-main">
+            <div className="list-channel">
+                <h1 > list-channel</h1>
+                <button className="channel">
+                    Channel1
+                </button>
+                <button className="channel">
+                    Channel2
                 </button>
             </div>
-        );
+            <div className="w-100">
+        <div className="d-flex">
+            {error && (
+                <div className="error-box show">
+                    <p className="text-white">{error}</p>
+                    <button type="button" className="close" onClick={handleClearError}>
+                        <span>&times;</span>
+                    </button>
+                </div>
+            )}
+            <div className="d-flex" id="send_div">
+                <div className="d-flex">
+                    <div className="div-msg">
+                        {messages.map((msg, index) => (
+                            <p key={index} style={{ backgroundColor: msg.sender === Cookies.get("_nickname") ? 'white' : 'blue', color: msg.sender === Cookies.get("_nickname") ? 'black' : 'white' }}>{msg.content}</p>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <div className="d-flex" id="send_div">
+                <div className="d-flex">
+                    <div className="div-msg">
+                        {/* {message_received.map((msg, index) => (
+                            <p className="r-s" key={index}>{msg.sender + " : " + msg.content}</p>
+                        ))} */}
+                    </div>
+                </div>
+            </div>
+            <input
+                type="text"
+                className="form-control2"
+                placeholder="Message"
+                value={msg}
+                name="msg"
+                onChange={handleInputChange}
+            />
+            <button
+                className="button-control"
+                type="button"
+                onClick={handleButtonClick}
+                disabled={isButtonDisabled}>
+                Send
+            </button>
+        </div>
+        </div>
+        </div>
+    );
 }
 
 export default Index;
