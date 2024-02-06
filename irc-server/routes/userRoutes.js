@@ -5,6 +5,7 @@ const userController = require('../controllers/userController');
 router.use(express.json()); 
 
 router.get('/get_user_id/:id', userController.get_user_info_by_id);
-router.get('/get_user_info/:id', userController.get_user_info);
+router.post('/get_user_info', userController.get_user_info);
+router.post('/get_message_count', userController.get_message_count);
 
 module.exports = router;

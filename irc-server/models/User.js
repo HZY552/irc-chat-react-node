@@ -8,5 +8,6 @@ const userSchema = new Schema({
     nickname: { type: String, required: false },
 });
 
+const User = mongoose.model('User', userSchema);
 
-module.exports = userSchema;
+module.exports = User;
