@@ -5,6 +5,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const authRoutes = require('./routes/authRoutes');
 const channelRoutes = require('./routes/channelRoutes');
+const userRoutes = require('./routes/userRoutes');
 const cors = require("cors");
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.use(indexRouter);
 router.use('/admin', adminRoutes);
 router.use('/message', messageRouter);
 router.use('/channel',channelRoutes);
+router.use('/user', userRoutes);
 router.use('/api', apiRoutes);
 router.use(authRoutes);
 
