@@ -28,6 +28,7 @@ function Register(){
             setConfirmPassword(value);
         }
     };
+    
     const handleButtonClick = () => {
         axios.post("http://localhost:4000/register", {
             email: email,

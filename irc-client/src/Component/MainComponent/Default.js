@@ -14,6 +14,16 @@ function Index() {
     const [error, setError] = useState("");
     const navigate = useNavigate();
     const socket = useRef(null);
+    const [nickname, setNickname] = useState("");
+
+    const handleInputNickname = (e) => {
+        const { name, value } = e.target;
+
+        if (name === "nickname") {
+            setNickname(value);
+        }
+    };
+
 
     useEffect(() => {
         // 初始化socket连接
@@ -77,7 +87,8 @@ function Index() {
 
     useEffect(() => {
         // 更新发送按钮状态
-        setIsButtonDisabled(msg.trim() === "");
+         const isValid = nickname.trim() !== "";
+        setIsButtonDisabled(!isValid);
     }, [msg]);
 
     const handleInputChange = (e) => {
@@ -108,51 +119,75 @@ function Index() {
 
     return (
         <div className="d-flex">
-            {error && (
-                <div className="error-box show">
-                    <p className="text-white">{error}</p>
-                    <button type="button" className="close" onClick={handleClearError}>
-                        <span>&times;</span>
-                    </button>
-                </div>
-            )}
-            <div className="d-flex" id="send_div">
-                <div className="d-flex">
-                    <div className="div-msg">
-                        {message_send.map((msg, index) => (
-                            <p>{msg.receiver + " : " + msg.content}</p>
-                        ))}
-                    </div>
+                {error && (
+                    <main className="form-signin w-100 d-flex flex-column justify-content-center align-content-center m-auto h-100-f font-login">
+                        <div className="background-blur"></div>
+                        <div className="w-100 element-centre d-flex flex-column justify-content-center align-content-center gap-4 background-element login-width box-border }`">
+                            
+                            
+                            <div className="form-floating">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    name="nickname"
+                                    value={nickname}
+                                    onChange={handleInputNickname}
+                                    placeholder="Nom d'utilisateur"
+                                    
+                                />
+                                <label htmlFor="floatingInput">Nom d'utilisateur</label>
+                            </div>
+                            <button
+                                className="btn btn-primary w-40 py-2 form-button"
+                                type="submit"
+                                onClick={handleButtonClick}
+                                disabled={isButtonDisabled}
+                                >
+                            Continuer
+                        </button>
+                        </div>
+                        
+                    </main>
                     
-                </div>
-            </div>
-            <div className="d-flex" id="send_div">
-                <div className="d-flex">
-                    <div className="div-msg">
-                        {message_received.map((msg, index) => (
-                            <p className="r-s">{msg.sender + " : " + msg.content}</p>
-                        ))}
+                )}
+
+                <div className="d-flex" id="send_div">
+                    <div className="d-flex">
+                        <div className="div-msg">
+                            {message_send.map((msg, index) => (
+                                <p>{msg.receiver + " : " + msg.content}</p>
+                            ))}
+                        </div>
+                        
                     </div>
-                    
                 </div>
+                <div className="d-flex" id="send_div">
+                    <div className="d-flex">
+                        <div className="div-msg">
+                            {message_received.map((msg, index) => (
+                                <p className="r-s">{msg.sender + " : " + msg.content}</p>
+                            ))}
+                        </div>
+                        
+                    </div>
+                </div>
+                <input
+                    type="text"
+                    className="form-control2"
+                    placeholder="Message"
+                    value={msg}
+                    name="msg"
+                    onChange={handleInputChange}
+                />
+                <button
+                    className="button-control"
+                    type="button"
+                    onClick={handleButtonClick}
+                    disabled={isButtonDisabled}>
+                    Send
+                </button>
             </div>
-            <input
-                type="text"
-                className="form-control2"
-                placeholder="Message"
-                value={msg}
-                name="msg"
-                onChange={handleInputChange}
-            />
-            <button
-                className="button-control"
-                type="button"
-                onClick={handleButtonClick}
-                disabled={isButtonDisabled}>
-                Send
-            </button>
-        </div>
-    );
+        );
 }
 
 export default Index;
