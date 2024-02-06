@@ -99,6 +99,14 @@ function Index() {
         setMsg(e.target.value);
     };
 
+    const ActualDate = () => {
+        const currentDate = new Date();
+        const formattedDate = `${currentDate.toLocaleDateString()} ${currentDate.toLocaleTimeString()}`;
+        return (
+            <span className="date">{formattedDate}</span>
+        );
+    };
+
     const handleButtonClick = () => {
         const nickname = Cookies.get("_nickname");
         if (nickname && msg.trim()) {
@@ -156,6 +164,17 @@ function Index() {
     };
 
     return (
+        <div className="d-flex flex-row justify-content-center align-content-center w-100-f background-main">
+            <div className="list-channel">
+                <h1 > list-channel</h1>
+                <button className="channel">
+                    Channel1
+                </button>
+                <button className="channel">
+                    Channel2
+                </button>
+            </div>
+            <div className="w-100">
         <div className="d-flex">
             {error && (
                 <div className="error-box show">
@@ -198,6 +217,8 @@ function Index() {
                 disabled={isButtonDisabled}>
                 Send
             </button>
+        </div>
+        </div>
         </div>
     );
 }

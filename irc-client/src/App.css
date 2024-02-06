@@ -16,13 +16,31 @@
     height: 100vh;
     overflow: auto;
 }
-
-.list-channel{
+.list-channel {
     max-width: 240px;
     min-width: 240px;
     background-color: #2b2d31;
     height: 100vh;
     overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.channel {
+    width: 97%;
+    border-radius: 15px;
+    background-color: #2b2d31;
+    border-color: red;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    margin: 4px 2px;
+    cursor: pointer;
+    transform: translate(0, 0);
+}
+
+.channel:hover{
+    background-color: grey;
 }
 
 .element-centre{
@@ -172,15 +190,44 @@
 }
 
 .div-msg p{
-    background-color: #ffffff;
-    color: black;
+    background-color: #313338;
+    color: white;
     padding: 10px;
     border-radius: 5px;
 }
 
-.div-msg .r-s{
-    background-color: blue;
-    color: black;
+.msg-me{
     padding: 10px;
-    border-radius: 5px;
+    padding-bottom: 50px;
+    position: absolute;
+    bottom: 0px;
+    color: white;
+    padding-left: 20px;
+    
 }
+
+.msg-other{
+    padding: 10px;
+    padding-bottom: 50px;
+    position: absolute;
+    right:0px;
+    bottom: 0px;
+    color: white;
+    padding-left: 20px;
+}
+
+.date {
+    font-size: smaller; 
+    color:grey; 
+}
+
+.me{
+    color:#007bff;
+}
+
+.other{
+    color:aqua;
+}
+
+
+
