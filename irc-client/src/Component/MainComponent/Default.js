@@ -119,7 +119,10 @@ function Index() {
             <div className="list-channel">
                 <h1 > list-channel</h1>
                 <button className="channel">
-                    Yo
+                    Channel1
+                </button>
+                <button className="channel">
+                    Channel2
                 </button>
             </div>
             <div className="w-100">
@@ -134,18 +137,18 @@ function Index() {
             )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
-                    <div className="div-msg div-msg-me">
+                    <div className="msg-me">
                         {message_send.map((msg, index) => (
-                            <p className="r-s"> {<span className="me">{msg.sender}</span>} <ActualDate/> <br/>{msg.content}</p>
+                            <p> {<span className="me">{msg.sender}</span>} <ActualDate/> <br/>{msg.content}</p>
                         ))}
                     </div>
                 </div>
             </div>
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
-                    <div className="div-msg div-msg-other">
+                    <div className="msg-other">
                         {message_received.map((msg, index) => (
-                            <p className="r-s"> {<span className="other">{msg.sender}</span>} <ActualDate/> <br/>{msg.content}</p>
+                            <p> {<span className="other">{msg.sender}</span>} <ActualDate/> <br/>{msg.content}</p>
                         ))}
                     </div>
                 </div>

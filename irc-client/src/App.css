@@ -39,6 +39,10 @@
     transform: translate(0, 0);
 }
 
+.channel:hover{
+    background-color: grey;
+}
+
 .element-centre{
     margin: 0 auto;
 }
@@ -192,23 +196,24 @@
     border-radius: 5px;
 }
 
-.div-msg .r-s{
-    background-color: #313338;
-    color: white;
+.msg-me{
     padding: 10px;
-    border-radius: 5px;
-    white-space: pre-line;
+    padding-bottom: 50px;
     position: absolute;
     bottom: 0px;
-    padding-bottom: 50px;
+    color: white;
+    padding-left: 20px;
+    
 }
 
-.div-msg-me{
+.msg-other{
+    padding: 10px;
+    padding-bottom: 50px;
+    position: absolute;
+    right:0px;
+    bottom: 0px;
+    color: white;
     padding-left: 20px;
-}
-.div-msg-other{
-    text-align: right;
-    padding-right: 20px;
 }
 
 .date {
@@ -223,3 +228,6 @@
 .other{
     color:aqua;
 }
+
+
+
