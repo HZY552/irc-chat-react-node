@@ -55,25 +55,30 @@ connectDB().then(() => {
 
 io.on('connection', (socket) => {
     console.log('new client connected');
-    socket.emit('user-connected', null); // 使用 'connect' 事件触发连接
+
+    // 假设客户端在连接后发送其用户ID
+    socket.on("register-user", (user_nickname) => {
+        socket.join(user_nickname); // 将用户加入以其ID命名的房间
+        console.log(`User ${user_nickname} has joined`);
+    });
 
     socket.on("send-message", (data) => {
         const { sender, receiver, content } = data;
+        console.log("Message received on server:", data);
 
-        // Emit the received message to the specified receiver
-        socket.to(receiver).emit("message-received", { sender, content, receiver });
-
-        // Emit the sent message to the specified receiver
-        socket.to(receiver).emit("message-sented", { sender, content, receiver });
-
+        // Emit the message only to the receiver by using their room (userId)
+        io.to(receiver).emit("message-received", { sender, content, receiver });
+        
         // Emit a confirmation message to the sender
-        socket.emit("message-sent", { sender, content, receiver, message: "Message received and saved successfully" });
+        socket.emit("message-sent", { sender, content, receiver, message: "Message sent successfully" });
     });
 
-    socket.on("get-messages", (message) => {
+    socket.on("get-messages", (user_nickname) => {
         // Retrieve messages from the database or any other source
-        
-        // Emit the retrieved messages to the client
+        // For demonstration, assume `messages` is the data you retrieved
+        const messages = []; // Replace with actual retrieval logic
+
+        // Emit the retrieved messages back to the requester
         socket.emit("messages-retrieved", messages);
     });
 });
