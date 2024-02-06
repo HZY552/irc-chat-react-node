@@ -29,7 +29,6 @@ function Index(){
     const checkSession = () => {
 
         const token = Cookies.get("_token");
-        console.log(token);
 
         axios.post("http://localhost:4000/authenticateToken",{},{
             headers: {
@@ -51,10 +50,10 @@ function Index(){
 
     const handleButtonClick = () => {
         const socket = io(SERVER);
-        const userId = Cookies.get("userId");
-        if (userId !== undefined && userId !== "") {
+        const token = Cookies.get("_token");
+        if (token !== undefined && token !== "") {
             socket.emit("send-message", {
-                sender : "user1",
+                sender : token,
                 receiver : "user2",
                 content : msg,
                 channel : "Private"
@@ -62,7 +61,7 @@ function Index(){
     
             socket.on("message-sent", () => {
                 axios.post("http://localhost:4000/message/send_msg_private", {
-                    sender: "user1",
+                    sender: token,
                     receiver: "user2",
                     content: msg,
                     channel: "Private"
@@ -87,7 +86,7 @@ function Index(){
             });
     
             socket.on("disconnect", () => {
-                // Handle the disconnection from the server
+                // Gérer la déconnexion du serveur
                 console.log("Disconnected from server");
                 // Add any additional logic here
             });

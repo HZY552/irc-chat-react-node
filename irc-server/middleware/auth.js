@@ -58,7 +58,7 @@ const check_Password_require = (password) => {
 
 exports.new_User = async (req, res, next) => {
     try {
-        const { nickname, password, email } = req.body;
+        let { nickname, password, email } = req.body;
 
         const checkUserEmail = await check_Email_valid(email);
         if (!checkUserEmail) {
@@ -74,7 +74,9 @@ exports.new_User = async (req, res, next) => {
         if (!check_password_require) {
             return res.status(400).json({ message: 'Password does not meet requirements' });
         }
-
+        
+        const randomNumber = Math.floor(Math.random() * 1000);
+        nickname = `${nickname}#${randomNumber}`;
         const role = ["ROLE_USER"];
         const hashedPassword = await hashed_Password(password);
         const newUser = new User({ nickname, password: hashedPassword, email, role });
@@ -114,7 +116,6 @@ exports.Login = async (req, res, next) => {
 
 exports.authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
-    console.log(authHeader);
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
     if (token == null) return res.sendStatus(401);
 
@@ -148,6 +149,22 @@ exports.Logout = (req, res, next) => {
     res.status(200).json({ message: 'Logout successful' });
 };
 
-// app.get('/protected-route', authenticateToken, (req, res) => {
-//     // 受保护的路由逻辑
-// });
+exports.get_user_nickname = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findById(userId);
+            const user_nickname = user ? user.nickname : null;
+            res.status(200).json({ nickname: user_nickname });
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
+};

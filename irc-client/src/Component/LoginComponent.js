@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Cookies from 'js-cookie';
 import React, { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 
@@ -26,7 +27,26 @@ function Login(){
     };
 
     const handleClearSuccess = () => {
-        navigate('/');
+
+        const token = Cookies.get("_token");
+
+        axios.post("http://localhost:4000/get_user_nickname",{},{
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+            .then(response => {
+                document.cookie = `_nickname=${response.data.nickname}`;
+                navigate('/');
+            })
+            .catch(error => {
+                if (error.response && error.response.data && error.response.data.message) {
+                    const errorMessage = error.response.data.message;
+                    setError(errorMessage);
+                } else {
+                    setError(error.message);
+                }
+        })
     };
 
     const handleButtonClick = () => {
@@ -38,10 +58,10 @@ function Login(){
         })
             .then(response => {
                 console.log(response.data);
-                document.cookie = `userId=${response.data.userId}`;
                 document.cookie = `_token=${response.data.token}`;
-                handleClearSuccess();
-                
+                if (response.data.message === "Login successful") {
+                    handleClearSuccess();
+                }
             })
             .catch(error => {
                 if (error.response && error.response.data && error.response.data.message) {
