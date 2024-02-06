@@ -163,3 +163,24 @@
     border-radius: 4px;
     box-sizing: border-box;
 }
+
+.div-msg{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.div-msg p{
+    background-color: #ffffff;
+    color: black;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.div-msg .r-s{
+    background-color: blue;
+    color: black;
+    padding: 10px;
+    border-radius: 5px;
+}

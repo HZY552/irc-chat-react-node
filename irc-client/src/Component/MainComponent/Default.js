@@ -1,133 +1,140 @@
 import axios from "axios";
 import Cookies from "js-cookie";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import io from "socket.io-client";
 
 const SERVER = "http://localhost:4000";
 
-function Index(){
+function Index() {
     const [msg, setMsg] = useState("");
+    const [message_send, setMessage_send] = useState([]); // [message, setMessage]
+    const [message_received, setMessage_received] = useState([]); // [message, setMessage]
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const socket = useRef(null);
 
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        if (name === "msg") {
-            setMsg(value);
+    useEffect(() => {
+        // 初始化socket连接
+        socket.current = io(SERVER);
+
+        // 注册用户
+        const nickname = Cookies.get("_nickname");
+        if (nickname) {
+            socket.current.emit("register-user", nickname);
+        } else {
+            setError("Please login first");
         }
-    };
 
-    const handleClearError = () => {
-        if (error === "Please login first"){
-            redirect_to_login();
-        }
-        setError("");
-    };
+        // 监听消息
+        socket.current.on('message-received', (data) => {
+            console.log('Message received:', data);
+            setMessage_received(prevMessages => [...prevMessages, data]);
+        });
 
-    const checkSession = () => {
+        socket.current.on("error", (errorMessage) => {
+            setError(errorMessage);
+        });
 
+        // 组件卸载时清理
+        return () => {
+            if (socket.current) {
+                socket.current.disconnect();
+            }
+        };
+    }, []);
+
+
+    const checkSession = useCallback(() => {
         const token = Cookies.get("_token");
+        if (!token) {
+            setError("No session token found. Please login.");
+            return;
+        }
 
-        axios.post("http://localhost:4000/authenticateToken",{},{
+        axios.post(`${SERVER}/authenticateToken`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         })
-            .then(response => {
-                console.log(response.data);
-            })
-            .catch(error => {
-                if (error.response && error.response.data && error.response.data.message) {
-                    const errorMessage = error.response.data.message;
-                    setError(errorMessage);
-                } else {
-                    setError(error.message);
-                }
+        .then(response => {
+            console.log(response.data);
         })
+        .catch(error => {
+            const message = error.response?.data?.message || error.message;
+            setError(message);
+            if (message === "Session expired or not valid") {
+                navigate("/login");
+            }
+        });
+    },[navigate]);
+
+    useEffect(() => {
+        // 检查会话有效性
+        checkSession();
+    }, [checkSession]);
+
+    useEffect(() => {
+        // 更新发送按钮状态
+        setIsButtonDisabled(msg.trim() === "");
+    }, [msg]);
+
+    const handleInputChange = (e) => {
+        setMsg(e.target.value);
     };
 
     const handleButtonClick = () => {
-        const socket = io(SERVER);
         const nickname = Cookies.get("_nickname");
-        if (nickname !== undefined && nickname !== "") {
-            socket.emit("send-message", {
-                sender : nickname,
-                receiver : "user2",
-                content : msg,
-                channel : "Private"
-            });
-    
-            socket.on("message-sent", () => {
-                axios.post("http://localhost:4000/message/send_msg_private", {
-                    sender: nickname,
-                    receiver: "user2",
-                    content: msg,
-                    channel: "Private"
-                }, {
-                    withCredentials: false
-                })
-                    .then(response => {
-                        console.log(response.data);
-                    })
-                    .catch(error => {
-                        if (error.response && error.response.data && error.response.data.message) {
-                            const errorMessage = error.response.data.message;
-                            setError(errorMessage);
-                        } else {
-                            setError(error.message);
-                        }
-                })
-            });
-    
-            socket.on("error", (errorMessage) => {
-                setError(errorMessage);
-            });
-    
-            socket.on("disconnect", () => {
-                // Gérer la déconnexion du serveur
-                console.log("Disconnected from server");
-                // Add any additional logic here
-            });
-    
-            setMsg("");
-        }else{
-            setError("Please login first");
-        }
+        if (nickname && msg.trim()) {
+            const messageData = {
+                sender: nickname,
+                receiver: "ZEYU hou2#151", // 仅作示例，实际应用中receiver应动态指定
+                content: msg
+            };
+            
+            socket.current.emit('send-message', messageData);
 
-        
+            setMessage_send(prevMessages => [...prevMessages, messageData]);
+            setMsg(""); // 清空输入框
+        } else {
+            setError("Please provide a valid message.");
+        }
     };
 
-    const redirect_to_login = () => {
-        navigate("/login");
-    }
-
-    useEffect(() => {
-        const isValid =
-            msg.trim() !== "";
-        setIsButtonDisabled(!isValid);
-        checkSession();
-    }, [msg]);
-
+    const handleClearError = () => {
+        setError("");
+    };
 
     return (
-        <div className="d-flex ">
+        <div className="d-flex">
             {error && (
-                <div className={`error-box ${error ? 'show' : ''}`}>
+                <div className="error-box show">
                     <p className="text-white">{error}</p>
-                    <button
-                        type="button"
-                        className="close"
-                        onClick={handleClearError}
-                    >
+                    <button type="button" className="close" onClick={handleClearError}>
                         <span>&times;</span>
                     </button>
                 </div>
-            
             )}
-            <div className="d-flex">
-                <p className="text-white">T-JSF-600-PAR_17</p>
+            <div className="d-flex" id="send_div">
+                <div className="d-flex">
+                    <div className="div-msg">
+                        {message_send.map((msg, index) => (
+                            <p>{msg.receiver + " : " + msg.content}</p>
+                        ))}
+                    </div>
+                    
+                </div>
+            </div>
+            <div className="d-flex" id="send_div">
+                <div className="d-flex">
+                    <div className="div-msg">
+                        {message_received.map((msg, index) => (
+                            <p className="r-s">{msg.sender + " : " + msg.content}</p>
+                        ))}
+                    </div>
+                    
+                </div>
             </div>
             <input
                 type="text"
@@ -136,7 +143,7 @@ function Index(){
                 value={msg}
                 name="msg"
                 onChange={handleInputChange}
-            ></input>
+            />
             <button
                 className="button-control"
                 type="button"
