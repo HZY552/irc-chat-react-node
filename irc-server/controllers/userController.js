@@ -20,7 +20,7 @@ exports.get_user_info_by_id = async (req, res, next) => {
 };
 
 exports.get_user_info = async (req, res, next) => {
-    const { user_id } = req.params; 
+    const { session_id } = req.params; 
     try { 
         const user = await model_user.findOne({ user_id }, { nickname: 1, email: 1, role: 1 });
     if (!user) {

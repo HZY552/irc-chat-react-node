@@ -1,11 +1,13 @@
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const dns = require('dns');
+const jwt = require('jsonwebtoken'); // 引入jsonwebtoken
+const SECRET_KEY = 'REDACTED';
 
 const check_ExistingUser = async (email) => {
     try {
         return await User.findOne({ email });
-    }catch (err){
+    } catch (err) {
         throw err;
     }
 }
@@ -18,7 +20,7 @@ const hashed_Password = async (password) => {
     }
 }
 
-const check_Email_valide = async (email) => {
+const check_Email_valid = async (email) => {
     try {
         const emailRegex = /^[A-Za-z0-9+_.-]+@(.+)$/;
         const isValidEmail = emailRegex.test(email);
@@ -44,7 +46,7 @@ const check_Email_valide = async (email) => {
 
         const mxRecords = await resolveMxAsync(domain);
         return !!(mxRecords && mxRecords.length > 0);
-    }catch (err){
+    } catch (err) {
         throw err;
     }
 }
@@ -56,26 +58,28 @@ const check_Password_require = (password) => {
 
 exports.new_User = async (req, res, next) => {
     try {
-        const { nickname, password, email } = req.body;
+        let { nickname, password, email } = req.body;
 
-        const checkUserEmail = await check_Email_valide(email);
-        if (!checkUserEmail){
+        const checkUserEmail = await check_Email_valid(email);
+        if (!checkUserEmail) {
             return res.status(400).json({ message: 'User email not exists' });
         }
 
         const existingUser = await check_ExistingUser(email);
-        if (existingUser){
+        if (existingUser) {
             return res.status(400).json({ message: 'User email already exists' });
         }
 
         const check_password_require = check_Password_require(password);
-        if (!check_password_require){
+        if (!check_password_require) {
             return res.status(400).json({ message: 'Password does not meet requirements' });
         }
-
+        
+        const randomNumber = Math.floor(Math.random() * 1000);
+        nickname = `${nickname}#${randomNumber}`;
         const role = ["ROLE_USER"];
         const hashedPassword = await hashed_Password(password);
-        const newUser = new User({ nickname, password: hashedPassword, email , role });
+        const newUser = new User({ nickname, password: hashedPassword, email, role });
         await newUser.save();
 
         res.status(201).json({ message: 'User registered successfully' });
@@ -85,41 +89,82 @@ exports.new_User = async (req, res, next) => {
 }
 
 exports.Login = async (req, res, next) => {
-    try{
+    try {
         const { password, email } = req.body;
 
-        const checkUserEmail = await check_Email_valide(email);
+        const checkUserEmail = await check_Email_valid(email);
         const existingUser = await check_ExistingUser(email);
 
-        if (!checkUserEmail || !existingUser){
+        if (!checkUserEmail || !existingUser) {
             return res.status(400).json({ message: 'User email not exists' });
         }
 
         const isPasswordValid = await bcrypt.compare(password, existingUser.password);
 
         if (isPasswordValid) {
-            req.session.userId = existingUser._id;
-            return res.status(200).json({ message: 'Login successful', userId: req.session.userId});
+            // 生成JWT
+            const token = jwt.sign({ userId: existingUser._id }, SECRET_KEY, { expiresIn: '1h' });
+
+            return res.status(200).json({ message: 'Login successful', token });
         } else {
             return res.status(400).json({ message: 'Incorrect password' });
         }
-    }catch (err){
+    } catch (err) {
         next(err);
     }
-}
+};
+
+exports.authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+
+    jwt.verify(token, SECRET_KEY, (err, user) => {
+        if (err) return res.sendStatus(403); // Invalid token
+        req.user = user;
+        next();
+    });
+
+    res.status(200).json({ message: 'Token verified successfully' });
+};
 
 exports.Update_Nickname = async (req, res, next) => {
-    try{
+    try {
         const { nickname } = req.body;
         const userId = req.session.userId;
 
-        if (!userId){
+        if (!userId) {
             return res.status(400).json({ message: 'User not logged in' });
         }
 
         await User.updateOne({ _id: userId }, { nickname });
         res.status(200).json({ message: 'Nickname updated successfully' });
-    }catch (err){
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.Logout = (req, res, next) => {
+    // 让前端删除token
+    res.status(200).json({ message: 'Logout successful' });
+};
+
+exports.get_user_nickname = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findById(userId);
+            const user_nickname = user ? user.nickname : null;
+            res.status(200).json({ nickname: user_nickname });
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
         next(err);
     }
 };
