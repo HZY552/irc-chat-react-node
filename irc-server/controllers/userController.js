@@ -47,8 +47,6 @@ exports.get_message_count = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
     if (token == null) return res.sendStatus(401);
-    const user_id = req.params.user_id;
-
     
     try{
         const decodedToken = jwt.verify(token, SECRET_KEY);
@@ -56,8 +54,6 @@ exports.get_message_count = async (req, res, next) => {
         if (userId !== undefined && userId !== "") {
             const user = await User.findById(userId);
             const user_nickname = user ? user.nickname : null;
-            const user_email = user ? user.email : null;
-            const user_role = user ? user.role : null;
             const messageCount = await model_msg.countDocuments({ user_nickname });
             res.json({ messageCount });
         }else{
