@@ -54,18 +54,27 @@ connectDB().then(() => {
 
 
 io.on('connection', (socket) => {
-
     console.log('new client connected');
     socket.emit('user-connected', null); // 使用 'connect' 事件触发连接
 
     socket.on("send-message", (data) => {
         const { sender, receiver, content } = data;
 
-        io.emit("message-received", { sender, content, receiver });
-        io.emit("message-sented", { sender, content, receiver });
-        
-        socket.emit("message-sent", { sender, content, receiver, message: "Message received and saved successfully" });
+        // Emit the received message to the specified receiver
+        socket.to(receiver).emit("message-received", { sender, content, receiver });
 
+        // Emit the sent message to the specified receiver
+        socket.to(receiver).emit("message-sented", { sender, content, receiver });
+
+        // Emit a confirmation message to the sender
+        socket.emit("message-sent", { sender, content, receiver, message: "Message received and saved successfully" });
+    });
+
+    socket.on("get-messages", (message) => {
+        // Retrieve messages from the database or any other source
+        
+        // Emit the retrieved messages to the client
+        socket.emit("messages-retrieved", messages);
     });
 });
 

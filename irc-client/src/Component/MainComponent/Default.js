@@ -50,10 +50,10 @@ function Index(){
 
     const handleButtonClick = () => {
         const socket = io(SERVER);
-        const token = Cookies.get("_token");
-        if (token !== undefined && token !== "") {
+        const nickname = Cookies.get("_nickname");
+        if (nickname !== undefined && nickname !== "") {
             socket.emit("send-message", {
-                sender : token,
+                sender : nickname,
                 receiver : "user2",
                 content : msg,
                 channel : "Private"
@@ -61,7 +61,7 @@ function Index(){
     
             socket.on("message-sent", () => {
                 axios.post("http://localhost:4000/message/send_msg_private", {
-                    sender: token,
+                    sender: nickname,
                     receiver: "user2",
                     content: msg,
                     channel: "Private"
