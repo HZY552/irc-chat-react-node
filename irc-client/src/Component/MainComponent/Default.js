@@ -3,6 +3,7 @@ import Cookies from "js-cookie";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import io from "socket.io-client";
+import logoutButton from './logout.png'
 
 const SERVER = "http://localhost:4000";
 
@@ -99,9 +100,9 @@ function Index() {
         setIsButtonDisabled(msg.trim() === "");
     }, [msg]);
 
-    const handleInputChange = (e) => {
+    const handleInputChange = (e) => {  
         setMsg(e.target.value);
-    };
+        };
 
     const handleButtonClick = () => {
         const nickname = Cookies.get("_nickname");
@@ -134,6 +135,25 @@ function Index() {
         
     };
 
+    useEffect(() => {
+        const enterButton = (ev) => {
+            if (!isButtonDisabled){
+                if (ev.key === "Enter" && !ev.shiftKey) { // Also checking if Shift is not pressed
+                    ev.preventDefault(); // Prevent default action if needed (e.g., form submission)
+                    handleButtonClick();
+                }
+            }
+        };
+    
+        // Attach the event listener to the document to capture all Enter key presses
+        document.addEventListener('keydown', enterButton, false);
+    
+        // Cleanup function to remove the event listener when the component unmounts or re-renders
+        return () => {
+            document.removeEventListener('keydown', enterButton, false);
+        };
+    }, [handleButtonClick,]);
+
     const saveMessage = (messageData) => {
         axios.post(`${SERVER}/message/send_msg_private`, messageData)
         .then(response => {
@@ -146,6 +166,7 @@ function Index() {
 
     const handleClearError = () => {
         setError("");
+        navigate("/login");
     };
 
     const changeMsgPrivate = (user) => {
@@ -178,6 +199,9 @@ function Index() {
     return (
         <div className="d-flex flex-row justify-content-center align-content-center w-100-f background-main">
             <div className="list-channel">
+                <button className="logoutButton" onClick={() => navigate('/logout')}>
+                    <img src={logoutButton} style={{ width: '30px', height: '30px'}}/>
+                </button>
                 <h3 className="text-white"> list-channel</h3>
                 <div className="msg-private">
                     <p className="text-white">Message Private</p>
@@ -186,16 +210,26 @@ function Index() {
                     ))}
                 </div>
             </div>
-            <div className="w-100">
+        <div className="w-100">
+            
+
         <div className="d-flex">
             {error && (
-                <div className="error-box show">
-                    <p className="text-white">{error}</p>
-                    <button type="button" className="close" onClick={handleClearError}>
-                        <span>&times;</span>
-                    </button>
-                </div>
-            )}
+                    <div className={`error-box ${error ? 'show' : ''}`}>
+                        <div className="error-container">
+                            <div className="error-button-container">
+                                <button className="error-button btn btn-secondary" onClick={handleClearError}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                        className="bi bi-x-lg" viewBox="0 0 16 16">
+                                        <path
+                                            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p>Identify yourself</p>
+                        </div>
+                    </div>
+                  )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
                     <div className="div-msg">
@@ -273,6 +307,7 @@ function Index() {
                     </div>
                 </div>
             </div>
+            
             <input
                 type="text"
                 className="form-control2"
@@ -288,6 +323,7 @@ function Index() {
                 disabled={isButtonDisabled}>
                 Send
             </button>
+            
         </div>
         </div>
         </div>
