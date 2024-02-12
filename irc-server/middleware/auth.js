@@ -168,3 +168,22 @@ exports.get_user_nickname = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.get_userId = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findById(userId);
+            res.status(200).json({ user: user });
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
+};
