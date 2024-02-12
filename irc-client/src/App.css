@@ -201,7 +201,6 @@
 }
 .div-msg {
     display: flex;
-    flex-direction: column-reverse; 
     gap: 10px;
     align-items: flex-start;
     overflow-y: auto; 
@@ -248,11 +247,11 @@
     color: white;
 }
 .me{
-    position: absolute;
+    position: relative;
     left: 0;
 }
 .other{
-    position: absolute;
+    position: relative;
     right: 0;
 }
 .date {

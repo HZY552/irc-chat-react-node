@@ -17,6 +17,11 @@ function Index() {
     const [received, setReceived] = useState("");
     const [list_msg_private, setListmsgPrivate] = useState([]);
     
+
+    const messageContainerRef = useRef(null);
+
+    
+
     useEffect(() => {
         const token = Cookies.get("_token");
         if (!token) {
@@ -254,7 +259,7 @@ function Index() {
                 )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
-                    <div className="div-msg">
+                    <div className="div-msg" ref={messageContainerRef}>
                         {messages.length === 0 ?
                         <nav className="text-white init-nav">
                             <li>
@@ -314,10 +319,12 @@ function Index() {
                         </nav>
                         : (
                             messages.map((msg, index) => (
-                                <p key={index} >
+                                <p key={index} className={msg.sender === Cookies.get("_nickname") ? 'me' : 'other'}>
                                     <span className={msg.sender === Cookies.get("_nickname") ? 'IDme' : 'IDother'}>
-                                    {msg.sender}<br/>
+                                    {msg.sender}  
                                     </span>
+                                    {msg.timestamp}
+                                    <br/>
                                     <span className={msg.sender === Cookies.get("_nickname") ? 'messages-me' : 'messages-other'}>
                                         {msg.content}
                                     </span>
