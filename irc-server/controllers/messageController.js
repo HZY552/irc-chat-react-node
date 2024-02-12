@@ -58,10 +58,19 @@ exports.get_msg_BySenderOrReceiver = async (req, res, next) => {
     try{
         const decodedToken = jwt.verify(token, SECRET_KEY);
         const userId = decodedToken.userId;
-        if (userId !== undefined && userId !== ""){
+        user_nickname = await User.findOne({ _id: userId});
+        if (user_nickname !== undefined && user_nickname !== ""){
             const user = req.body.user;
+            console.log(user);
             try {
-                const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
+                // const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
+                const messages = await model.find({
+                    $or: [
+                        { $and: [{ sender: user_nickname.nickname }, { receiver: user }] },
+                        { $and: [{ sender: user }, { receiver: user_nickname.nickname }] }
+                    ],
+                    channel: "private"
+                });
                 res.json(messages);
             } catch (err) {
                 next(err);

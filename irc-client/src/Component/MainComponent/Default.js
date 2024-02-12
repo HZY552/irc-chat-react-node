@@ -202,55 +202,55 @@ function Index() {
                         {messages.length === 0 ?
                         <nav className="text-white init-nav">
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /nickname <span className="text-primary p-1">nickname:</span>
                                     define the nickname of the user on the server.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /list<span className="text-primary p-1">[string] :</span>
                                     list the available channels from the server. If string is specified, only displays those whose name contains the string.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /create<span className="text-primary p-1">channel :</span>
                                     create a channel with the specified name.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-danger text-white" role="alert">
+                                <div className="p-3 mb-2 bg-danger text-white" role="alert">
                                     /delete<span className="text-primary p-1">channel :</span>
                                     delete the channel with the specified name.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /join<span className="text-primary p-1">channel :</span>
                                     join the specified channel.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-warning text-white" role="alert">
+                                <div className="p-3 mb-2 bg-warning text-white" role="alert">
                                     /quit<span className="text-primary p-1">channel :</span>
                                     quit the specified channel.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /users
                                     list the users currently in the channel.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     /msg <span className="text-primary p-1">nickname message:</span>
                                     send a private message to the specified nickname.
                                 </div>
                             </li>
                             <li>
-                                <div class="p-3 mb-2 bg-success text-white" role="alert">
+                                <div className="p-3 mb-2 bg-success text-white" role="alert">
                                     message:
                                     send a message to all the users on the channel.
                                 </div>
