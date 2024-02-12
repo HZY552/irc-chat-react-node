@@ -3,7 +3,7 @@ import Cookies from "js-cookie";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import io from "socket.io-client";
-import logoutButton from './logout.png'
+import logoutButton from './logout.png';
 
 const SERVER = "http://localhost:4000";
 
@@ -77,7 +77,7 @@ function Index() {
 
         axios.post(`${SERVER}/authenticateToken`, {}, {
             headers: {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${Cookies.get("_token")}`
             }
         })
         .then(response => {
@@ -100,7 +100,7 @@ function Index() {
         setIsButtonDisabled(msg.trim() === "");
     }, [msg]);
 
-    const handleInputChange = (e) => {  
+    const handleInputChange = (e) => {
         setMsg(e.target.value);
         };
 
@@ -124,9 +124,31 @@ function Index() {
                     setError("Need set channel : /msg nickname or /create channel name or /join channel");
                 }
             } else {
-                const command = msg.trim().substring(1);
-                const username = command.split(" ")[1];
-                setReceived(username);
+                const cmd = msg.trim().substring(1);
+                const commande = cmd.split(" ")[0];
+                
+                switch (commande) {
+                    case "msg":
+                        let user_name = cmd.split(" ")[1];
+                        const token = Cookies.get("_token");
+                        if (!token) {
+                            setError("No session token found. Please login.");
+                            navigate("/login");
+                        }
+                        axios.post(`${SERVER}/user/check_userEx`, {nickname: user_name},{headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                        }}).then(response => {
+                            setReceived(user_name);
+                            changeMsgPrivate(user_name);
+                        }).catch(error => {
+                            setError("User not found!");
+                        });
+                        break;
+                    default:
+                        setError("Command not found");
+                }
+                //commands.create_channel();
+                
                 setMsg("");
             }
         } else {
@@ -152,7 +174,7 @@ function Index() {
         return () => {
             document.removeEventListener('keydown', enterButton, false);
         };
-    }, [handleButtonClick,]);
+    }, [handleButtonClick,isButtonDisabled]);
 
     const saveMessage = (messageData) => {
         axios.post(`${SERVER}/message/send_msg_private`, messageData)
@@ -166,7 +188,7 @@ function Index() {
 
     const handleClearError = () => {
         setError("");
-        navigate("/login");
+        //navigate("/login");
     };
 
     const changeMsgPrivate = (user) => {
@@ -200,7 +222,7 @@ function Index() {
         <div className="d-flex flex-row justify-content-center align-content-center w-100-f background-main">
             <div className="list-channel">
                 <button className="logoutButton" onClick={() => navigate('/logout')}>
-                    <img src={logoutButton} style={{ width: '30px', height: '30px'}}/>
+                    <img alt="" src={logoutButton} style={{ width: '30px', height: '30px'}}/>
                 </button>
                 <h3 className="text-white"> list-channel</h3>
                 <div className="msg-private">
@@ -226,10 +248,10 @@ function Index() {
                                     </svg>
                                 </button>
                             </div>
-                            <p>Identify yourself</p>
+                            <p>{error}</p>
                         </div>
                     </div>
-                  )}
+                )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
                     <div className="div-msg">

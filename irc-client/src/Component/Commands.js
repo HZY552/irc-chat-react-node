@@ -12,9 +12,13 @@ exports.commandes = async (req,res,next) =>{
         .catch(error => {
             if (error.response && error.response.data && error.response.data.message) {
                 const errorMessage = error.response.data.message;
-                setError(errorMessage);
+                next(errorMessage);
             } else {
-                setError(error.message);
+                next(error.message);
             }
     })
 };
+
+exports.create_channel = async (req,res,next) => {
+    console.log("create channel");
+}
