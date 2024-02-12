@@ -271,4 +271,33 @@
     border: none;
 }
 
+.msg-private{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.msg-private button{
+    width: 100%;
+    padding: 10px 0px;
+    border: none;
+}
+
+.init-nav{
+    height: 100vh;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px;
+    margin-top: 15px;
+}
+
+.init-nav li{
+    list-style: none;
+    padding: 0px 40px;
+}
+
 
