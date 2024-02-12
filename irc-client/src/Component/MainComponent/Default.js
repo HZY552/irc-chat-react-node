@@ -3,6 +3,7 @@ import Cookies from "js-cookie";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import io from "socket.io-client";
+import logoutButton from './logout.png'
 
 const SERVER = "http://localhost:4000";
 
@@ -25,6 +26,8 @@ function Index() {
             setError(error.response?.data?.message || error.message);
         });
     };
+
+    
 
     useEffect(() => {get_messages_by_user(Cookies.get("_nickname"));}, []);
     
@@ -95,9 +98,9 @@ function Index() {
         
     }, [msg]);
 
-    const handleInputChange = (e) => {
+    const handleInputChange = (e) => {  
         setMsg(e.target.value);
-    };
+        };
 
     const ActualDate = () => {
         const currentDate = new Date();
@@ -149,6 +152,25 @@ function Index() {
         
     };
 
+    useEffect(() => {
+        const enterButton = (ev) => {
+            if (!isButtonDisabled){
+                if (ev.key === "Enter" && !ev.shiftKey) { // Also checking if Shift is not pressed
+                    ev.preventDefault(); // Prevent default action if needed (e.g., form submission)
+                    handleButtonClick();
+                }
+            }
+        };
+    
+        // Attach the event listener to the document to capture all Enter key presses
+        document.addEventListener('keydown', enterButton, false);
+    
+        // Cleanup function to remove the event listener when the component unmounts or re-renders
+        return () => {
+            document.removeEventListener('keydown', enterButton, false);
+        };
+    }, [handleButtonClick,]);
+
     const saveMessage = (messageData) => {
         axios.post(`${SERVER}/message/send_msg_private`, messageData)
         .then(response => {
@@ -174,10 +196,15 @@ function Index() {
                 <button className="channel">
                     Channel2
                 </button>
+                <button className="logoutButton" onClick={() => navigate('/logout')}>
+                    <img src={logoutButton} style={{ width: '30px', height: '30px'}}/>
+                </button>
             </div>
-            <div className="w-100">
+        <div className="w-100">
+            
+
         <div className="d-flex">
-        {error && (
+            {error && (
                     <div className={`error-box ${error ? 'show' : ''}`}>
                         <div className="error-container">
                             <div className="error-button-container">
@@ -192,13 +219,14 @@ function Index() {
                             <p>Identify yourself</p>
                         </div>
                     </div>
-                )}
+                  )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
                     <div className="div-msg">
                         {messages.map((msg, index) => (
                             <p key={index} style={{ backgroundColor: msg.sender === Cookies.get("_nickname") ? 'white' : 'blue', color: msg.sender === Cookies.get("_nickname") ? 'black' : 'white' }}>{msg.content}</p>
                         ))}
+                        
                     </div>
                 </div>
             </div>
@@ -211,6 +239,7 @@ function Index() {
                     </div>
                 </div>
             </div>
+            
             <input
                 type="text"
                 className="form-control2"
@@ -226,6 +255,7 @@ function Index() {
                 disabled={isButtonDisabled}>
                 Send
             </button>
+            
         </div>
         </div>
         </div>

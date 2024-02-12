@@ -258,5 +258,17 @@
     color:aqua;
 }
 
+.logoutButton{
+    position: absolute;
+    display: flex;
+    justify-content: center; /* Centre horizontalement */
+    align-items: center;
+    bottom: 10px;
+    left: 200px; /* Espacement de la  gauche*/
+    width: 30px;
+    height: 30px;
+    background-color: transparent;
+    border: none;
+}
 
 
