@@ -103,7 +103,7 @@ exports.Login = async (req, res, next) => {
 
         if (isPasswordValid) {
             // 生成JWT
-            const token = jwt.sign({ userId: existingUser._id }, SECRET_KEY, { expiresIn: '1h' });
+            const token = jwt.sign({ userId: existingUser._id }, SECRET_KEY, { expiresIn: '8h' });
 
             return res.status(200).json({ message: 'Login successful', token });
         } else {

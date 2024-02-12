@@ -205,7 +205,18 @@ function Index() {
                             Authorization: `Bearer ${Cookies.get("_token")}`
                         }}).then(response => {
                             alert(response.data.msg.name);
-                            setListChannel(prevList => [...prevList, response.data.msg.name]);
+                            setListChannel(prevList => [...prevList, response.data.msg]);
+                        }).catch(error => {
+                            setError("User not found!");
+                        });
+                        break;
+                    case "join":
+                        let name = cmd.split(" ")[1];
+                        axios.post(`${SERVER}/channel/join_channel`, {name: name},{headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                        }}).then(response => {
+                            alert(response.data.msg.name);
+                            setListChannel(prevList => [...prevList, response.data.msg]);
                         }).catch(error => {
                             setError("User not found!");
                         });

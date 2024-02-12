@@ -5,6 +5,7 @@ const channelController = require("../controllers/channelController");
 router.use(express.json());
 
 router.post('/create_channel', channelController.createChannel);
+router.post('/join_channel', channelController.joinChannel);
 router.post('/get_channel_list', channelController.get_channel_list);
 
 
