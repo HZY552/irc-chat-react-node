@@ -24,7 +24,7 @@ exports.createChannel = async (req, res, next) => {
             console.log(user_nickname);
             const newDate = new model({
                 name : name,
-                createUser : user_nickname,
+                createUser : userId,
                 listUser : listUser
             });
     
@@ -40,3 +40,24 @@ exports.createChannel = async (req, res, next) => {
         res.json({"msg" : "error"});
     }
 };
+
+exports.get_channel_list = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (token == null) return res.sendStatus(401);
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (userId !== undefined && userId !== ""){
+        try {
+            const channels = await model.find({ $or: [{ createUser: userId }, { listUser: { $in: [userId] } }] });
+            res.json({ list_channel: channels });
+        } catch(err) {
+            next(err);
+        }
+    } else {
+        res.json({ "msg": "error" });
+    }
+}
+

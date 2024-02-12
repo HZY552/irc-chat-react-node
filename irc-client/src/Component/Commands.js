@@ -1,4 +1,6 @@
-const { default: axios } = require("axios");
+import axios from "axios";
+
+const SERVER = "http://localhost:4000";
 
 exports.commandes = async (req,res,next) =>{
     axios.post("http://localhost:4000/update_user_nickname", {
@@ -12,9 +14,11 @@ exports.commandes = async (req,res,next) =>{
         .catch(error => {
             if (error.response && error.response.data && error.response.data.message) {
                 const errorMessage = error.response.data.message;
-                setError(errorMessage);
+                next(errorMessage);
             } else {
-                setError(error.message);
+                next(error.message);
             }
     })
 };
+
+
