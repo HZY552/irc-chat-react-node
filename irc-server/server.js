@@ -13,7 +13,7 @@ const server = http.createServer(app);
 // Autoriser cors
 const corsOptions = {
     origin: 'http://localhost:4001', // React
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST', 'DELETE']
 };
 
 app.use(cors(corsOptions));
@@ -35,7 +35,7 @@ const STATIC_CHANNELS = ['global_notifications', 'global_chat'];
 const io = socketIo(server, {
     cors: {
         origin: 'http://localhost:4001',
-        methods: ['GET', 'POST']
+        methods: ['GET', 'POST', 'DELETE']
     }
 });
 

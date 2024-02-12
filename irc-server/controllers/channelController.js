@@ -80,3 +80,27 @@ exports.get_channel_list = async (req, res, next) => {
     }
 }
 
+exports.delete_Channel = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const name = req.body.name;
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (token == null) return res.sendStatus(401);
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+    if (userId !== undefined && userId !== ""){
+        try {
+            const channel = await model.findOne({ name: name, createUser: userId } );
+            if (userId === channel.createUser){
+                const delete_channel = await model.deleteOne({ name: name, createUser: userId });
+                res.json({ list_channel: channel });
+                console.log("delete_channel");
+            }
+        } catch(err) {
+            next(err);
+        }
+    } else {
+        res.json({ "msg": "error" });
+    }
+}
+

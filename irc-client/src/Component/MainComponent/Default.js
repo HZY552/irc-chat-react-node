@@ -221,6 +221,19 @@ function Index() {
                             setError("User not found!");
                         });
                         break;
+                    case "delete":
+                        let channel_delete = cmd.split(" ")[1];
+                        axios.delete(`${SERVER}/channel/delete_channel`, {name: channel_delete},{
+                            headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                            }
+                        }).then(response => {
+                            alert(response.data.msg.name);
+                            setListChannel(prevList => [...prevList, response.data.msg]);
+                        }).catch(error => {
+                            setError("Channel not found!");
+                        });
+                        break;
                     default:
                         setError("Command not found");
                         break;
