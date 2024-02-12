@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const modelMessage = require("../models/Message");
 const dbConnection = require('../config/db');
 const model = mongoose.model('message', modelMessage);
+const User = require('../models/User');
+const jwt = require('jsonwebtoken'); // 引入jsonwebtoken
+const SECRET_KEY = 'REDACTED';
 
 // send Message Private
 exports.send_Message_Private = async (req, res, next) => {
@@ -28,15 +31,47 @@ exports.send_Message_Private = async (req, res, next) => {
 };
 
 exports.getAll_Message_Private = async (req, res, next) => {
-    const user = req.query.user;
-    console.log(user);
-    try {
-        const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
-        console.log(messages);
-        res.json(messages);
-    } catch (err) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        user_nickname = await User.findOne({ _id: userId});
+        try {
+            const messages = await model.find({ $or: [{ sender: user_nickname.nickname }, { receiver: user_nickname.nickname }], channel: "private" });
+            const uniqueSendersAndReceivers = [...new Set([...messages.map(message => message.sender), ...messages.map(message => message.receiver)].filter(user => user !== user_nickname.nickname))];
+            res.json({list_msg : uniqueSendersAndReceivers});
+        } catch (err) {
+            next(err);
+        }
+    }catch(err){
         next(err);
     }
+    
+};
+
+exports.get_msg_BySenderOrReceiver = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== ""){
+            const user = req.body.user;
+            try {
+                const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
+                res.json(messages);
+            } catch (err) {
+                next(err);
+            }
+        }
+        
+    }catch(err){
+        next(err);
+    }
+    
 };
 
 exports.getMessageById = async (req, res, next) => {
