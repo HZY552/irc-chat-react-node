@@ -314,22 +314,21 @@ function Index() {
                         </nav>
                         : (
                             messages.map((msg, index) => (
-                                <p key={index} style={{ backgroundColor: msg.sender === Cookies.get("_nickname") ? 'white' : 'blue', color: msg.sender === Cookies.get("_nickname") ? 'black' : 'white' }}>{msg.content}</p>
+                                <p key={index} >
+                                    <span className={msg.sender === Cookies.get("_nickname") ? 'IDme' : 'IDother'}>
+                                    {msg.sender}<br/>
+                                    </span>
+                                    <span className={msg.sender === Cookies.get("_nickname") ? 'messages-me' : 'messages-other'}>
+                                        {msg.content}
+                                    </span>
+                                </p>
                             ))
+                            
                         )}
                     </div>
                 </div>
             </div>
-            <div className="d-flex" id="send_div">
-                <div className="d-flex">
-                    <div className="div-msg">
-                        {/* {message_received.map((msg, index) => (
-                            <p className="r-s" key={index}>{msg.sender + " : " + msg.content}</p>
-                        ))} */}
-                    </div>
-                </div>
-            </div>
-            
+
             <input
                 type="text"
                 className="form-control2"

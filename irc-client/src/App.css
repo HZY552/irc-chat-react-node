@@ -2,6 +2,8 @@
     background-color: #313338;
     height: 100vh;
     overflow: auto;
+    scrollbar-width: thin; 
+    scrollbar-color: transparent transparent;
 }
 
 .w-100-f{
@@ -184,6 +186,7 @@
 }
 
 .div-msg{
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -196,15 +199,13 @@
     padding: 10px;
     border-radius: 5px;
 }
-
-.msg-me{
-    padding: 10px;
-    padding-bottom: 50px;
-    position: absolute;
-    bottom: 0px;
-    color: white;
-    padding-left: 20px;
-    
+.div-msg {
+    display: flex;
+    flex-direction: column-reverse; 
+    gap: 10px;
+    align-items: flex-start;
+    overflow-y: auto; 
+    max-height: 690px;
 }
 
 .background-blur {
@@ -234,37 +235,39 @@
 .form-control {
     z-index: 2;
 }
-/* Path: T-JSF-600-PAR_17/irc-client/src/components/Channel/Channel.css */
-.msg-other{
-    padding: 10px;
-    padding-bottom: 50px;
-    position: absolute;
-    right:0px;
-    bottom: 0px;
-    color: white;
-    padding-left: 20px;
-}
 
+.messages-me,
+.messages-other{
+    color: white;
+    padding: 10px;
+}
+.IDme{
+   color: #90EE90;
+}
+.IDother{
+    color: white;
+}
+.me{
+    position: absolute;
+    left: 0;
+}
+.other{
+    position: absolute;
+    right: 0;
+}
 .date {
     font-size: smaller;
     color:grey;
 }
 
-.me{
-    color:#007bff;
-}
-
-.other{
-    color:aqua;
-}
 
 .logoutButton{
     position: absolute;
     display: flex;
-    justify-content: center; /* Centre horizontalement */
+    justify-content: center; 
     align-items: center;
     bottom: 10px;
-    left: 200px; /* Espacement de la  gauche*/
+    left: 200px; 
     width: 30px;
     height: 30px;
     background-color: transparent;
@@ -300,4 +303,6 @@
     padding: 0px 40px;
 }
 
-
+.d-flex{
+    width: 100%;
+}
