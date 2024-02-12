@@ -16,6 +16,7 @@ function Index() {
     const socket = useRef(null);
     const [received, setReceived] = useState("");
     const [list_msg_private, setListmsgPrivate] = useState([]);
+    const [list_channel, setListChannel] = useState([]);
     
     useEffect(() => {
         const token = Cookies.get("_token");
@@ -39,6 +40,22 @@ function Index() {
                 navigate("/login");
             }
         });
+
+        axios.post(`${SERVER}/channel/get_channel_list`, {}, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+        .then(response => {
+            setListChannel(response.data.list_channel);
+        })
+        .catch(error => {
+            const message = error.response?.data?.message || error.message;
+            setError(message);
+            if (message === "Session expired or not valid") {
+                navigate("/login");
+            }
+        });
     }, [navigate]);
 
     useEffect(() => {
@@ -53,7 +70,18 @@ function Index() {
         
         // 监听消息
         socket.current.on('message-received', (data) => {
+            let sender = data.sender;
+        
+            setReceived(sender);
+            
+            setListmsgPrivate(prevList => {
+                const newList = new Set(prevList);
+                newList.add(sender);
+                return Array.from(newList);
+            });
+            
             setMessages(prevMessages => [...prevMessages, data]);
+            
         });
 
         socket.current.on("error", (errorMessage) => {
@@ -107,6 +135,7 @@ function Index() {
     const handleButtonClick = () => {
         const nickname = Cookies.get("_nickname");
         if (nickname && msg.trim()) {
+            
             const messageData = {
                 sender: nickname,
                 receiver: received,
@@ -114,7 +143,9 @@ function Index() {
             };
             
             const isFirstCharBackslash = msg.trim().startsWith("/");
+            
             if (!isFirstCharBackslash) {
+                console.log(received);
                 if (received !== "" && received !== undefined && received !== nickname) {
                     socket.current.emit('send-message', messageData);
                     setMessages(prevMessages => [...prevMessages, messageData]);
@@ -126,29 +157,63 @@ function Index() {
             } else {
                 const cmd = msg.trim().substring(1);
                 const commande = cmd.split(" ")[0];
+
+                const token = Cookies.get("_token");
+
+                if (!token) {
+                    setError("No session token found. Please login.");
+                    window.location.href = "/login";
+                }
                 
                 switch (commande) {
                     case "msg":
                         let user_name = cmd.split(" ")[1];
-                        const token = Cookies.get("_token");
-                        if (!token) {
-                            setError("No session token found. Please login.");
-                            navigate("/login");
-                        }
+
                         axios.post(`${SERVER}/user/check_userEx`, {nickname: user_name},{headers: {
                             Authorization: `Bearer ${Cookies.get("_token")}`
                         }}).then(response => {
-                            setReceived(user_name);
-                            changeMsgPrivate(user_name);
+                            if (list_msg_private.includes(user_name)){
+                                if (received !== null || received !== undefined || received !== ""){
+                                    setReceived("");
+                                }
+                                setReceived(user_name);
+                                changeMsgPrivate(user_name);
+                            }else{
+                                if (!list_msg_private.includes(user_name)){
+                                    setListmsgPrivate(prevList => [...prevList, user_name]);
+                                }
+                                if (received !== null || received !== undefined || received !== ""){
+                                    setReceived("");
+                                }
+                                setReceived(user_name);
+                                const messageData = {
+                                    sender: user_name,
+                                    receiver: "system",
+                                    content: "First msg",
+                                };
+                                setMessages(prevMsg => [...prevMsg,messageData]);
+                                //changeMsgPrivate(user_name);
+                            }
+                            
+                        }).catch(error => {
+                            setError("User not found!");
+                        });
+                        break;
+                    case "create":
+                        let channel_name = cmd.split(" ")[1];
+                        axios.post(`${SERVER}/channel/create_channel`, {name: channel_name},{headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                        }}).then(response => {
+                            alert(response.data.msg.name);
+                            setListChannel(prevList => [...prevList, response.data.msg.name]);
                         }).catch(error => {
                             setError("User not found!");
                         });
                         break;
                     default:
                         setError("Command not found");
+                        break;
                 }
-                //commands.create_channel();
-                
                 setMsg("");
             }
         } else {
@@ -192,6 +257,7 @@ function Index() {
     };
 
     const changeMsgPrivate = (user) => {
+        console.log(user);
         const token = Cookies.get("_token");
         if (!token) {
             setError("No session token found. Please login.");
@@ -206,6 +272,7 @@ function Index() {
             }
         })
         .then(response => {
+            console.log(response.data);
             setMessages(response.data);
             setReceived(user);
         })
@@ -224,11 +291,16 @@ function Index() {
                 <button className="logoutButton" onClick={() => navigate('/logout')}>
                     <img alt="" src={logoutButton} style={{ width: '30px', height: '30px'}}/>
                 </button>
-                <h3 className="text-white"> list-channel</h3>
+                <h3 className="text-white"> list-message</h3>
                 <div className="msg-private">
-                    <p className="text-white">Message Private</p>
                     {list_msg_private.map((user,index)=> (
                         <button key={index} onClick={() => changeMsgPrivate(user)}>{user}</button>
+                    ))}
+                </div>
+                <h3 className="text-white"> list-channel</h3>
+                <div className="msg-private">
+                    {list_channel.map((channel,index)=> (
+                        <button key={index}>{channel.name}</button>
                     ))}
                 </div>
             </div>

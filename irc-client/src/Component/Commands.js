@@ -1,4 +1,6 @@
-const { default: axios } = require("axios");
+import axios from "axios";
+
+const SERVER = "http://localhost:4000";
 
 exports.commandes = async (req,res,next) =>{
     axios.post("http://localhost:4000/update_user_nickname", {
@@ -19,6 +21,4 @@ exports.commandes = async (req,res,next) =>{
     })
 };
 
-exports.create_channel = async (req,res,next) => {
-    console.log("create channel");
-}
+
