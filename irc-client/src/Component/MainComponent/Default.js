@@ -20,8 +20,11 @@ function Index() {
     
 
     const messageContainerRef = useRef(null);
-
-    
+    useEffect(() => {
+        if (messageContainerRef.current) {
+            messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+        }
+    }, [messages]);
 
     useEffect(() => {
         const token = Cookies.get("_token");
