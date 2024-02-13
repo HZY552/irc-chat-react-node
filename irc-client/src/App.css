@@ -244,7 +244,7 @@
    color: #90EE90;
 }
 .IDother{
-    color: white;
+    color: aqua;
 }
 .me{
     position: relative;
@@ -253,6 +253,7 @@
 .other{
     position: relative;
     right: 0;
+    
 }
 .date {
     font-size: smaller;
@@ -304,4 +305,8 @@
 
 .d-flex{
     width: 100%;
+}
+
+.div-msg .other {
+    margin-left: auto;
 }

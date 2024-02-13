@@ -20,12 +20,25 @@ function Index() {
     
 
     const messageContainerRef = useRef(null);
+
+    const DateConverter = ({ timestamp }) => {
+        // Convert the timestamp to a Date object
+        const dateObject = new Date(timestamp);
+      
+        // Format the date as needed
+        const formattedDate = `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString()}`;
+      
+        return (
+            formattedDate
+        );
+      };
+
     useEffect(() => {
         if (messageContainerRef.current) {
             messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
         }
     }, [messages]);
-
+    
     useEffect(() => {
         const token = Cookies.get("_token");
         if (!token) {
@@ -432,12 +445,13 @@ function Index() {
                             messages.map((msg, index) => (
                                 <p key={index} className={msg.sender === Cookies.get("_nickname") ? 'me' : 'other'}>
                                     <span className={msg.sender === Cookies.get("_nickname") ? 'IDme' : 'IDother'}>
-                                    {msg.sender}  
+                                    {msg.sender}
                                     </span>
-                                    {msg.timestamp}
+                                    {' '}
+                                    <span className="date"><DateConverter timestamp={msg.timestamp} /></span>
                                     <br/>
                                     <span className={msg.sender === Cookies.get("_nickname") ? 'messages-me' : 'messages-other'}>
-                                        {msg.content}
+                                    {msg.content}
                                     </span>
                                 </p>
                             ))
