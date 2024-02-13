@@ -17,6 +17,8 @@ function Index() {
     const [received, setReceived] = useState("");
     const [list_msg_private, setListmsgPrivate] = useState([]);
     const [list_channel, setListChannel] = useState([]);
+    const [message_status, setMessageStatus] = useState(false);
+    const [user,setUser] = useState("");
     
 
     const messageContainerRef = useRef(null);
@@ -77,6 +79,22 @@ function Index() {
                 navigate("/login");
             }
         });
+
+        axios.post(`${SERVER}/user/get_user_info`, {}, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+        .then(response => {
+            setUser(response.data);
+        })
+        .catch(error => {
+            const message = error.response?.data?.message || error.message;
+            setError(message);
+            if (message === "Session expired or not valid") {
+                navigate("/login");
+            }
+        });
     }, [navigate]);
 
     useEffect(() => {
@@ -95,14 +113,28 @@ function Index() {
         
             setReceived(sender);
             
+                
             setListmsgPrivate(prevList => {
                 const newList = new Set(prevList);
                 newList.add(sender);
                 return Array.from(newList);
             });
-            
+                
             setMessages(prevMessages => [...prevMessages, data]);
-            
+        });
+
+        socket.current.on('room-message', (data) => {
+            let receiver = data.receiver;
+            console.log("room-message",data);
+            //setReceived(sender);
+                
+            // setListChannel(prevList => {
+            //     const newList = new Set(prevList);
+            //     newList.add(receiver);
+            //     return Array.from(newList);
+            // });
+                
+            setMessages(prevMessages => [...prevMessages, data]);
         });
 
         socket.current.on("error", (errorMessage) => {
@@ -166,16 +198,33 @@ function Index() {
             const isFirstCharBackslash = msg.trim().startsWith("/");
             
             if (!isFirstCharBackslash) {
-                console.log(received);
-                if (received !== "" && received !== undefined && received !== nickname) {
-                    socket.current.emit('send-message', messageData);
-                    setMessages(prevMessages => [...prevMessages, messageData]);
-                    setMsg("");
-                    saveMessage(messageData);
+                //需要监测是private msg还是channel msg
+                if (message_status === true){
+                    if (received !== "" && received !== undefined && received !== nickname) {
+                        socket.current.emit('send-message', messageData);
+                        setMessages(prevMessages => [...prevMessages, messageData]);
+                        setMsg("");
+                        saveMessage(messageData);
+                    }else{
+                        setError("Need set channel : /msg nickname or /create channel name or /join channel");
+                    }
                 }else{
-                    setError("Need set channel : /msg nickname or /create channel name or /join channel");
+
+                    const msg_channel = {
+                        sender: nickname,
+                        receiver: Cookies.get("_channel"),
+                        content: msg,
+                    };
+                    // channel msg
+                    
+                    socket.current.emit("send-message-to-room", msg_channel);
+                    setMessages(prevMessages => [...prevMessages, msg_channel]);
+                    setMsg("");
+                    saveMessage(msg_channel);
                 }
+                
             } else {
+                //commandes
                 const cmd = msg.trim().substring(1);
                 const commande = cmd.split(" ")[0];
 
@@ -188,6 +237,7 @@ function Index() {
                 
                 switch (commande) {
                     case "msg":
+                        setMessageStatus(true);
                         let user_name = cmd.split(" ")[1];
 
                         axios.post(`${SERVER}/user/check_userEx`, {nickname: user_name},{headers: {
@@ -221,6 +271,7 @@ function Index() {
                         });
                         break;
                     case "create":
+                        setMessageStatus(false);
                         let channel_name = cmd.split(" ")[1];
                         axios.post(`${SERVER}/channel/create_channel`, {name: channel_name},{headers: {
                             Authorization: `Bearer ${Cookies.get("_token")}`
@@ -228,10 +279,11 @@ function Index() {
                             alert(response.data.msg.name);
                             setListChannel(prevList => [...prevList, response.data.msg]);
                         }).catch(error => {
-                            setError("User not found!");
+                            setError(error);
                         });
                         break;
                     case "join":
+                        setMessageStatus(false);
                         let name = cmd.split(" ")[1];
                         axios.post(`${SERVER}/channel/join_channel`, {name: name},{headers: {
                             Authorization: `Bearer ${Cookies.get("_token")}`
@@ -239,7 +291,7 @@ function Index() {
                             alert(response.data.msg.name);
                             setListChannel(prevList => [...prevList, response.data.msg]);
                         }).catch(error => {
-                            setError("User not found!");
+                            setError(error);
                         });
                         break;
                     case "list":
@@ -261,15 +313,27 @@ function Index() {
                         let channel_delete = cmd.split(" ")[1];
                         axios.delete(`${SERVER}/channel/delete_channel`, {
                             headers: {
-                              Authorization: `Bearer ${Cookies.get("_token")}`
+                            Authorization: `Bearer ${Cookies.get("_token")}`
                             },
                             data: { name: channel_delete }
                           }).then(response => {
                             alert("Channel deleted successfully");
                             setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
-                          }).catch(error => {
+                        }).catch(error => {
                             setError("Channel not found or deletion failed");
-                          });
+                        });
+                        break;
+                    case "quit":
+                        let leaveChannelName = cmd.split(" ")[1];
+                        axios.post(`${SERVER}/channel/quit_channel`, { name: leaveChannelName }, { headers: { Authorization: `Bearer ${Cookies.get("_token")}` } })
+                            .then(response => {
+                                alert(`Successfully left ${leaveChannelName}`);
+                                setListChannel(prevList => prevList.filter(channel => channel.name !== leaveChannelName));
+                            })
+                            .catch(error => {
+                                console.error("Error leaving channel:", error);
+                                setError("Error leaving channel! Check the console for details.");
+                            });
                         break;
                     default:
                         setError("Command not found");
@@ -318,7 +382,6 @@ function Index() {
     };
 
     const changeMsgPrivate = (user) => {
-        console.log(user);
         const token = Cookies.get("_token");
         if (!token) {
             setError("No session token found. Please login.");
@@ -333,7 +396,7 @@ function Index() {
             }
         })
         .then(response => {
-            console.log(response.data);
+            setMessageStatus(true);
             setMessages(response.data);
             setReceived(user);
         })
@@ -346,9 +409,24 @@ function Index() {
         });
     }
 
+    
+
+    const changeChannel = (channel_id) => {
+        setMessageStatus(false);
+        socket.current.emit("create-room", channel_id);
+        setMessages([]);
+        setMessages(prevMessages => [...prevMessages, {sender: Cookies.get("_nickname"), content: "Join channel : " + channel_id}]);
+        Cookies.set("_channel", channel_id);
+    }
+
     return (
         <div className="d-flex flex-row justify-content-center align-content-center w-100-f background-main">
+            
             <div className="list-channel">
+                <div>
+                    <p className="text-white">{user.nickname}</p>
+                    <p className="text-white">{user.email}</p>
+                </div>
                 <button className="logoutButton" onClick={() => navigate('/logout')}>
                     <img alt="" src={logoutButton} style={{ width: '30px', height: '30px'}}/>
                 </button>
@@ -361,7 +439,7 @@ function Index() {
                 <h3 className="text-white"> list-channel</h3>
                 <div className="msg-private">
                     {list_channel.map((channel,index)=> (
-                        <button key={index}>{channel.name}</button>
+                        <button key={index} onClick={() => changeChannel(channel._id)}>{channel.name}</button>
                     ))}
                 </div>
             </div>

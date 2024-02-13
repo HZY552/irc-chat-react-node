@@ -20,25 +20,25 @@ exports.get_user_info_by_id = async (req, res, next) => {
 
 
 exports.get_user_info = async (req, res, next) => {
-    // const authHeader = req.headers['authorization'];
-    // const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-    // if (token == null) return res.sendStatus(401);
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
     
-    // try{
-    //     const decodedToken = jwt.verify(token, SECRET_KEY);
-    //     const userId = decodedToken.userId;
-    //     if (userId !== undefined && userId !== "") {
-    //         const user = await User.findById(userId);
-    //         const user_nickname = user ? user.nickname : null;
-    //         const user_email = user ? user.email : null;
-    //         const user_role = user ? user.role : null;
-    //         res.status(200).json({ nickname: user_nickname, email: user_email, role: user_role});
-    //     }else{
-    //         res.status(400).json({ message: 'Nickname not found' });
-    //     }
-    // }catch(err){
-    //     next(err);
-    // }
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findById(userId);
+            const user_nickname = user ? user.nickname : null;
+            const user_email = user ? user.email : null;
+            const user_role = user ? user.role : null;
+            res.status(200).json({ nickname: user_nickname, email: user_email, role: user_role});
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
 };
 
 exports.check_userEx = async (req, res, next) => {

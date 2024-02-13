@@ -52,7 +52,6 @@ connectDB().then(() => {
     process.exit(1);
 });
 
-
 io.on('connection', (socket) => {
     console.log('new client connected');
 
@@ -80,6 +79,39 @@ io.on('connection', (socket) => {
 
         // Emit the retrieved messages back to the requester
         socket.emit("messages-retrieved", messages);
+    });
+
+    // 创建房间
+    socket.on("create-room", (roomName) => {
+        socket.join(roomName);
+        console.log(`Room ${roomName} has been created and user joined`);
+    });
+
+    // 加入房间
+    socket.on("join-room", (roomName) => {
+        socket.join(roomName);
+        console.log(`User joined room ${roomName}`);
+    });
+
+    // 离开房间
+    socket.on("leave-room", (roomName) => {
+        socket.leave(roomName);
+        console.log(`User left room ${roomName}`);
+    });
+
+    socket.on("send-message-to-room", (data) => {
+        const { receiver, content, sender } = data;
+        console.log("Message received from room:", content);
+        console.log("Room name:", receiver);
+        // 向房间内的所有客户端广播消息（不包括发送者）
+        socket.to(receiver).emit("room-message", {sender, content, receiver});
+        // 如果需要包括发送者，可以使用 io.in(roomName).emit("room-message", message);
+        console.log(`Message sent to room ${receiver}:`, content);
+    });
+
+    socket.on("room-message", (message) => {
+        console.log("Message received from room:", message);
+        // 在客户端做适当的处理，比如显示消息等
     });
 });
 

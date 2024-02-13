@@ -60,6 +60,34 @@ exports.joinChannel = async (req, res, next) => {
     };
 };
 
+exports.quitChannel = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (token == null) return res.sendStatus(401);
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    try {
+        const channel_name = req.body.name;
+        const channel = await model.findOne({ name: channel_name });
+
+        if (channel._id !== undefined && channel._id !== "") {
+            const updateData = await model.updateOne(
+                { name: channel_name },
+                { $pull: { listUser: userId } } 
+            );
+
+            const check_date = await model.findOne({ name: channel_name });
+            res.json({ "msg": check_date });
+        } else {
+            res.status(404).json({ "msg": "Channel not found" });
+        }
+    } catch (err) {
+        next(err);
+    }
+};
+
 exports.get_channel_list = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -127,4 +155,3 @@ exports.delete_Channel = async (req, res, next) => {
         next(err);
     }
 };
-
