@@ -295,9 +295,7 @@ function Index() {
                         });
                         break;
                     case "list":
-                        setMessageStatus(false);
-                        let channel_list = cmd.split(" ")[1];
-                        axios.post(`${SERVER}/channel/get_channel_list`,  { // Empty data object if no data needs to be sent
+                        axios.post(`${SERVER}/channel/get_channel_list`, {},  { // Empty data object if no data needs to be sent
                             headers: {
                                 Authorization: `Bearer ${Cookies.get("_token")}`
                             }
