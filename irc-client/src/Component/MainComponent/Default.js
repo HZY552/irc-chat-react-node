@@ -183,7 +183,18 @@ function Index() {
 
     const handleInputChange = (e) => {
         setMsg(e.target.value);
-        };
+    };
+
+    function isIncluded(list, value){
+        const update_list = [];
+        for (var i in list ) {
+            if (list[i].includes(value)){
+                update_list.push(list[i]);
+            }
+        }
+        return update_list;
+
+    }
 
     const handleButtonClick = () => {
         const nickname = Cookies.get("_nickname");
@@ -295,6 +306,7 @@ function Index() {
                         });
                         break;
                     case "list":
+                        let channel_list = cmd.split(" ")[1];
                         axios.post(`${SERVER}/channel/get_channel_list`, {},  { // Empty data object if no data needs to be sent
                             headers: {
                                 Authorization: `Bearer ${Cookies.get("_token")}`
@@ -303,7 +315,12 @@ function Index() {
                             alert("Channel listed successfully");
                             // Assuming response.data.list_channel contains the list of channels
                             // Update your state accordingly
-                            console.log(response.data.list_channel);
+                            if(channel_list === undefined){
+                                console.log(response.data.list_channel);
+                            }else{
+                                console.log(isIncluded(response.data.list_channel,channel_list));
+                            }
+
                         }).catch(error => {
                             setError("Command List not found or error fetching channels!");
                         });
