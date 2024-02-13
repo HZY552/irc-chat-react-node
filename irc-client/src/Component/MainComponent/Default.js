@@ -243,23 +243,27 @@ function Index() {
                         });
                         break;
                     case "list":
-                        let channel_list = cmd.split(" ")[1];
-                        axios.post(`${SERVER}/channel/join_channel`, {name: channel_list},{headers: {
-                            Authorization: `Bearer ${Cookies.get("_token")}`
-                        }}).then(response => {
+                        axios.post(`${SERVER}/channel/get_channel_list`, {}, { // Empty data object if no data needs to be sent
+                            headers: {
+                                Authorization: `Bearer ${Cookies.get("_token")}`
+                            }
+                        }).then(response => {
                             alert("Channel listed successfully");
-                            setListChannel(prevList => [...prevList, response.data.msg]);
+                            // Assuming response.data.list_channel contains the list of channels
+                            // Update your state accordingly
+                            setListChannel(response.data.list_channel);
+                            console.log(response.data.list_channel);
                         }).catch(error => {
-                            setError("Command List not found!");
+                            setError("Command List not found or error fetching channels!");
                         });
-                    break;
+                        break;
                     case "delete":
                         let channel_delete = cmd.split(" ")[1];
                         axios.delete(`${SERVER}/channel/delete_channel`, {
                             headers: {
                               Authorization: `Bearer ${Cookies.get("_token")}`
                             },
-                            data: { name: channel_delete } // Move the data here
+                            data: { name: channel_delete }
                           }).then(response => {
                             alert("Channel deleted successfully");
                             setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
