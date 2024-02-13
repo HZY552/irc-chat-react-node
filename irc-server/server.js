@@ -13,7 +13,7 @@ const server = http.createServer(app);
 // Autoriser cors
 const corsOptions = {
     origin: 'http://localhost:4001', // React
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST', 'DELETE']
 };
 
 app.use(cors(corsOptions));

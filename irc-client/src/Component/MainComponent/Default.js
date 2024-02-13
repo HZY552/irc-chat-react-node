@@ -20,6 +20,27 @@ function Index() {
     const [message_status, setMessageStatus] = useState(false);
     const [user,setUser] = useState("");
     
+
+    const messageContainerRef = useRef(null);
+
+    const DateConverter = ({ timestamp }) => {
+        // Convert the timestamp to a Date object
+        const dateObject = new Date(timestamp);
+      
+        // Format the date as needed
+        const formattedDate = `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString()}`;
+      
+        return (
+            formattedDate
+        );
+      };
+
+    useEffect(() => {
+        if (messageContainerRef.current) {
+            messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+        }
+    }, [messages]);
+    
     useEffect(() => {
         const token = Cookies.get("_token");
         if (!token) {
@@ -249,6 +270,31 @@ function Index() {
                             setError(error);
                         });
                         break;
+                    case "list":
+                        let channel_list = cmd.split(" ")[1];
+                        axios.post(`${SERVER}/channel/join_channel`, {name: channel_list},{headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                        }}).then(response => {
+                            alert("Channel listed successfully");
+                            setListChannel(prevList => [...prevList, response.data.msg]);
+                        }).catch(error => {
+                            setError("Command List not found!");
+                        });
+                    break;
+                    case "delete":
+                        let channel_delete = cmd.split(" ")[1];
+                        axios.delete(`${SERVER}/channel/delete_channel`, {
+                            headers: {
+                              Authorization: `Bearer ${Cookies.get("_token")}`
+                            },
+                            data: { name: channel_delete } // Move the data here
+                          }).then(response => {
+                            alert("Channel deleted successfully");
+                            setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
+                          }).catch(error => {
+                            setError("Channel not found or deletion failed");
+                          });
+                        break;
                     default:
                         setError("Command not found");
                         break;
@@ -379,7 +425,7 @@ function Index() {
                 )}
             <div className="d-flex" id="send_div">
                 <div className="d-flex">
-                    <div className="div-msg">
+                    <div className="div-msg" ref={messageContainerRef}>
                         {messages.length === 0 ?
                         <nav className="text-white init-nav">
                             <li>
@@ -439,22 +485,24 @@ function Index() {
                         </nav>
                         : (
                             messages.map((msg, index) => (
-                                <p key={index} style={{ backgroundColor: msg.sender === Cookies.get("_nickname") ? 'white' : 'blue', color: msg.sender === Cookies.get("_nickname") ? 'black' : 'white' }}>{msg.content}</p>
+                                <p key={index} className={msg.sender === Cookies.get("_nickname") ? 'me' : 'other'}>
+                                    <span className={msg.sender === Cookies.get("_nickname") ? 'IDme' : 'IDother'}>
+                                    {msg.sender}
+                                    </span>
+                                    {' '}
+                                    <span className="date"><DateConverter timestamp={msg.timestamp} /></span>
+                                    <br/>
+                                    <span className={msg.sender === Cookies.get("_nickname") ? 'messages-me' : 'messages-other'}>
+                                    {msg.content}
+                                    </span>
+                                </p>
                             ))
+                            
                         )}
                     </div>
                 </div>
             </div>
-            <div className="d-flex" id="send_div">
-                <div className="d-flex">
-                    <div className="div-msg">
-                        {/* {message_received.map((msg, index) => (
-                            <p className="r-s" key={index}>{msg.sender + " : " + msg.content}</p>
-                        ))} */}
-                    </div>
-                </div>
-            </div>
-            
+
             <input
                 type="text"
                 className="form-control2"
