@@ -87,8 +87,7 @@ exports.quitChannel = async (req, res, next) => {
         next(err);
     }
 };
-
-exports.get_channel_list = async (req, res, next) => {
+exports.get_channel_for_user_list = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
     
@@ -110,6 +109,30 @@ exports.get_channel_list = async (req, res, next) => {
         } else {
             res.status(400).json({ msg: "User ID missing or invalid." });
         }
+    } catch(err) {
+        // Handle errors, such as JWT verification errors
+        if (err.name === 'JsonWebTokenError') {
+            return res.status(401).json({ msg: "Invalid token." });
+        }
+        next(err);
+    }
+};
+
+exports.get_channel_list = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (!token) return res.sendStatus(401); // Send 401 Unauthorized if the token is missing
+    
+    try {
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        // Fetch channels either created by the user or where the user is listed
+        const channels = await model.find({ name: { $exists: true }});
+        const channelNames = channels.map(channel => channel.name); // Extract only the names
+
+        res.json({ list_channel: channelNames }); // Return the list of channels
+        
     } catch(err) {
         // Handle errors, such as JWT verification errors
         if (err.name === 'JsonWebTokenError') {
