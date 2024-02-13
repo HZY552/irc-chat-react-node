@@ -229,6 +229,17 @@ function Index() {
                             setError("User not found!");
                         });
                         break;
+                    case "list":
+                        let channel_list = cmd.split(" ")[1];
+                        axios.post(`${SERVER}/channel/join_channel`, {name: channel_list},{headers: {
+                            Authorization: `Bearer ${Cookies.get("_token")}`
+                        }}).then(response => {
+                            alert("Channel listed successfully");
+                            setListChannel(prevList => [...prevList, response.data.msg]);
+                        }).catch(error => {
+                            setError("Command List not found!");
+                        });
+                    break;
                     case "delete":
                         let channel_delete = cmd.split(" ")[1];
                         axios.delete(`${SERVER}/channel/delete_channel`, {
@@ -237,9 +248,7 @@ function Index() {
                             },
                             data: { name: channel_delete } // Move the data here
                           }).then(response => {
-                            // Assuming the server response includes a message or updated list in response.data
                             alert("Channel deleted successfully");
-                            // Update your state based on actual response structure
                             setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
                           }).catch(error => {
                             setError("Channel not found or deletion failed");
