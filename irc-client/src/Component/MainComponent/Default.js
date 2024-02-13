@@ -231,16 +231,19 @@ function Index() {
                         break;
                     case "delete":
                         let channel_delete = cmd.split(" ")[1];
-                        axios.delete(`${SERVER}/channel/delete_channel`, {name: channel_delete},{
+                        axios.delete(`${SERVER}/channel/delete_channel`, {
                             headers: {
-                            Authorization: `Bearer ${Cookies.get("_token")}`
-                            }
-                        }).then(response => {
-                            alert(response.data.msg.name);
-                            setListChannel(prevList => [...prevList, response.data.msg]);
-                        }).catch(error => {
-                            setError("Channel not found!");
-                        });
+                              Authorization: `Bearer ${Cookies.get("_token")}`
+                            },
+                            data: { name: channel_delete } // Move the data here
+                          }).then(response => {
+                            // Assuming the server response includes a message or updated list in response.data
+                            alert("Channel deleted successfully");
+                            // Update your state based on actual response structure
+                            setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
+                          }).catch(error => {
+                            setError("Channel not found or deletion failed");
+                          });
                         break;
                     default:
                         setError("Command not found");

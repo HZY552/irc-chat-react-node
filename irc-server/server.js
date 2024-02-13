@@ -35,7 +35,7 @@ const STATIC_CHANNELS = ['global_notifications', 'global_chat'];
 const io = socketIo(server, {
     cors: {
         origin: 'http://localhost:4001',
-        methods: ['GET', 'POST', 'DELETE']
+        methods: ['GET', 'POST']
     }
 });
 

@@ -81,26 +81,39 @@ exports.get_channel_list = async (req, res, next) => {
 }
 
 exports.delete_Channel = async (req, res, next) => {
+    const channel_name = req.body.name;
     const authHeader = req.headers['authorization'];
-    const name = req.body.name;
     const token = authHeader && authHeader.split(' ')[1];
     
-    if (token == null) return res.sendStatus(401);
-    const decodedToken = jwt.verify(token, SECRET_KEY);
-    const userId = decodedToken.userId;
-    if (userId !== undefined && userId !== ""){
-        try {
-            const channel = await model.findOne({ name: name, createUser: userId } );
-            if (userId === channel.createUser){
-                const delete_channel = await model.deleteOne({ name: name, createUser: userId });
-                res.json({ list_channel: channel });
-                console.log("delete_channel");
-            }
-        } catch(err) {
-            next(err);
+    if (!token) return res.sendStatus(401); // More concise check for token existence
+
+    try {
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+
+        if (!userId) {
+            return res.status(400).json({ msg: "User ID missing in token" });
         }
-    } else {
-        res.json({ "msg": "error" });
+
+        const channel = await model.findOne({ name: channel_name, createUser: userId });
+
+        if (!channel) {
+            return res.status(404).json({ message: "Channel not found or user not authorized" });
+        }
+
+        // Use the correct filter object in deleteOne
+        await model.deleteOne({ _id: channel._id });
+        
+        // Optionally, return a success message or the deleted channel's name
+        res.json({ message: "Channel deleted successfully", channelName: channel_name });
+        console.log("Channel deleted:", channel_name);
+
+    } catch(err) {
+        // jwt.verify might throw an error for an invalid token
+        if (err.name === 'JsonWebTokenError') {
+            return res.status(401).json({ msg: "Invalid token" });
+        }
+        next(err);
     }
-}
+};
 
