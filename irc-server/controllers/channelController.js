@@ -20,18 +20,16 @@ exports.createChannel = async (req, res, next) => {
     if (userId !== undefined && userId !== ""){
         try {
             const user = await User.findById(userId);
-            const user_nickname = user ? user.nickname : null;
-            console.log(user_nickname);
             const newDate = new model({
                 name : name,
-                createUser : user_nickname,
+                createUser : userId,
                 listUser : listUser
             });
     
             const saveData = await newDate.save();
     
             res.json({
-                "msg": "Channel created successfully: " + saveData.toString(),
+                "msg": saveData,
             });
         }catch(err){
             next(err);
@@ -40,6 +38,47 @@ exports.createChannel = async (req, res, next) => {
         res.json({"msg" : "error"});
     }
 };
+
+exports.joinChannel = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (token == null) return res.sendStatus(401);
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+    
+    try{
+        const channel_name = req.body.name;
+        const channel = await model.findOne({ name : channel_name });
+        if (channel._id !== undefined && channel._id !== ""){
+            const updateData = await model.updateOne({ name : channel_name }, { $push: { listUser: userId } });
+            const check_date = await model.findOne({ name : channel_name });
+            res.json({ "msg": check_date });
+        }
+    }catch(err){
+        next(err);
+    };
+};
+
+exports.get_channel_list = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (token == null) return res.sendStatus(401);
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (userId !== undefined && userId !== ""){
+        try {
+            const channels = await model.find({ $or: [{ createUser: userId }, { listUser: { $in: [userId] } }] });
+            res.json({ list_channel: channels });
+        } catch(err) {
+            next(err);
+        }
+    } else {
+        res.json({ "msg": "error" });
+    }
+}
 
 exports.get_channel_info = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
