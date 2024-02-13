@@ -116,32 +116,3 @@ exports.delete_Channel = async (req, res, next) => {
         next(err);
     }
 };
-
-<<<<<<< HEAD
-
-exports.getChannelByName = async (req,res,next) =>{
-    const name = req.params.name;
-    try{
-        const channelbyname = await model.find({ name : name});
-        res.json(channelbyname);
-    }catch (err){
-        next(err);
-    }
-};
-
-exports.get_msg_channel_by_id = async (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    const SECRET_KEY = 'REDACTED'; // Declare the SECRET_KEY variable
-    if (token == null) return res.sendStatus(401);
-    const decodedToken = jwt.verify(token, SECRET_KEY);
-    const userId = decodedToken.userId;
-    try{
-        const channel = await model.find({ $or : [{ createUser: userId }, { listUser: { $in: [userId] } }] , _id : req.body.id}); // Update 'model' to 'Channel'
-        res.json({ "msg": channel });
-    }catch(err){
-        next(err);
-    }
-};
-=======
->>>>>>> 490e1f94f59da82153cf7ba6b666f19f81c116b7
