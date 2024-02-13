@@ -228,7 +228,7 @@ function Index() {
                             alert(response.data.msg.name);
                             setListChannel(prevList => [...prevList, response.data.msg]);
                         }).catch(error => {
-                            setError("User not found!");
+                            setError("Channel Already Exist!");
                         });
                         break;
                     case "join":
@@ -267,6 +267,19 @@ function Index() {
                             setError("Channel not found or deletion failed");
                           });
                         break;
+                        case "quit":
+                            let leaveChannelName = cmd.split(" ")[1];
+                            axios.post(`${SERVER}/channel/quit_channel`, { name: leaveChannelName }, { headers: { Authorization: `Bearer ${Cookies.get("_token")}` } })
+                                .then(response => {
+                                    alert(`Successfully left ${leaveChannelName}`);
+                                    setListChannel(prevList => prevList.filter(channel => channel.name !== leaveChannelName));
+                                })
+                                .catch(error => {
+                                    console.error("Error leaving channel:", error);
+                                    setError("Error leaving channel! Check the console for details.");
+                                });
+                            break;
+                           
                     default:
                         setError("Command not found");
                         break;
