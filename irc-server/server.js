@@ -100,13 +100,13 @@ io.on('connection', (socket) => {
     });
 
     socket.on("send-message-to-room", (data) => {
-        const { roomName, message } = data;
-        console.log("Message received from room:", message);
-        console.log("Room name:", roomName);
+        const { receiver, content, sender } = data;
+        console.log("Message received from room:", content);
+        console.log("Room name:", receiver);
         // 向房间内的所有客户端广播消息（不包括发送者）
-        socket.to(roomName).emit("room-message", message);
+        socket.to(receiver).emit("room-message", {sender, content, receiver});
         // 如果需要包括发送者，可以使用 io.in(roomName).emit("room-message", message);
-        console.log(`Message sent to room ${roomName}:`, message);
+        console.log(`Message sent to room ${receiver}:`, content);
     });
 
     socket.on("room-message", (message) => {

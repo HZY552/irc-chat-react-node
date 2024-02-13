@@ -113,14 +113,28 @@ function Index() {
         
             setReceived(sender);
             
+                
             setListmsgPrivate(prevList => {
                 const newList = new Set(prevList);
                 newList.add(sender);
                 return Array.from(newList);
             });
-            
+                
             setMessages(prevMessages => [...prevMessages, data]);
-            
+        });
+
+        socket.current.on('room-message', (data) => {
+            let receiver = data.receiver;
+            console.log("room-message",data);
+            //setReceived(sender);
+                
+            // setListChannel(prevList => {
+            //     const newList = new Set(prevList);
+            //     newList.add(receiver);
+            //     return Array.from(newList);
+            // });
+                
+            setMessages(prevMessages => [...prevMessages, data]);
         });
 
         socket.current.on("error", (errorMessage) => {
@@ -195,8 +209,18 @@ function Index() {
                         setError("Need set channel : /msg nickname or /create channel name or /join channel");
                     }
                 }else{
+
+                    const msg_channel = {
+                        sender: nickname,
+                        receiver: Cookies.get("_channel"),
+                        content: msg,
+                    };
                     // channel msg
-                    console.log("channel");
+                    
+                    socket.current.emit("send-message-to-room", msg_channel);
+                    setMessages(prevMessages => [...prevMessages, msg_channel]);
+                    setMsg("");
+                    saveMessage(msg_channel);
                 }
                 
             } else {
@@ -285,15 +309,15 @@ function Index() {
                         let channel_delete = cmd.split(" ")[1];
                         axios.delete(`${SERVER}/channel/delete_channel`, {
                             headers: {
-                              Authorization: `Bearer ${Cookies.get("_token")}`
+                            Authorization: `Bearer ${Cookies.get("_token")}`
                             },
                             data: { name: channel_delete } // Move the data here
-                          }).then(response => {
+                        }).then(response => {
                             alert("Channel deleted successfully");
                             setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
-                          }).catch(error => {
+                        }).catch(error => {
                             setError("Channel not found or deletion failed");
-                          });
+                        });
                         break;
                     default:
                         setError("Command not found");
@@ -375,7 +399,7 @@ function Index() {
         setMessageStatus(false);
         socket.current.emit("create-room", channel_id);
         setMessages([]);
-        setMessages(prevMessages => [...prevMessages, {sender: Cookies.get("_nickname"), content: "Join channel"}]);
+        setMessages(prevMessages => [...prevMessages, {sender: Cookies.get("_nickname"), content: "Join channel : " + channel_id}]);
         Cookies.set("_channel", channel_id);
     }
 
