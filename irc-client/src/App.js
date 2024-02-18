@@ -1,31 +1,33 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ChannelComponent from "./Component/ChannelComponent";
+import Commands from "./Component/Commands";
 import IndexComponent from "./Component/IndexComponent";
 import LoginComponent from "./Component/LoginComponent";
 import LogoutComponent from "./Component/LogoutComponent";
 import RegisterComponent from "./Component/RegisterComponent";
-
-
-// const SERVER = "http://localhost:4000";
+import { UserProvider } from "./auth/UserContext";
+import SocketProvider from "./socket/SocketProvider";
 
 function App() {
-
-  
-  
   return (
-    <div className="App h-100-f">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<IndexComponent />}></Route>
-          <Route path="/register" element={<RegisterComponent />} />
-          <Route path="/login" element={<LoginComponent />} />
-          <Route path="/channels" element = {<ChannelComponent />} />
-          <Route path="/logout" element = {<LogoutComponent />} />
-        </Routes>
-      </BrowserRouter>
-    </div>
-
+    <UserProvider>
+        <div className="App h-100-f">
+          <SocketProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<IndexComponent />}></Route>
+                <Route path="/register" element={<RegisterComponent />} />
+                <Route path="/login" element={<LoginComponent />} />
+                <Route path="/channels" element = {<ChannelComponent />} />
+                <Route path="/logout" element = {<LogoutComponent />} />
+                <Route path="/commands" element = {<Commands />} />
+              </Routes>
+            </BrowserRouter>
+          </SocketProvider>
+        </div>
+      </UserProvider>
+    
   );
 }
 

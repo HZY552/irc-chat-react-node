@@ -10,6 +10,7 @@ router.post('/get_channel_list', channelController.get_channel_list);
 router.delete('/delete_channel', channelController.delete_Channel);
 router.post('/quit_channel', channelController.quitChannel);
 router.post('/get_channel_for_user_list', channelController.get_channel_for_user_list);
-
+router.post('/get_channelId_by_name', channelController.get_channelId_by_name);
+router.post('/get_all_msg_from_channel', channelController.get_all_msg_from_channel);
 
 module.exports = router;

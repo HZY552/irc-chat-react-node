@@ -2,6 +2,7 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import React, { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '../auth/UserContext';
 
 function Login(){
     const [email, setEmail] = useState("");
@@ -9,6 +10,7 @@ function Login(){
     const [isButtonDisabled, setIsButtonDisabled] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const { setUser } = useUser();
 
 
     const handleInputChange = (e) => {
@@ -60,6 +62,7 @@ function Login(){
                 console.log(response.data);
                 document.cookie = `_token=${response.data.token}`;
                 if (response.data.message === "Login successful") {
+                    setUser(response.data.token);
                     handleClearSuccess();
                 }
             })

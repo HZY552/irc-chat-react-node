@@ -169,6 +169,29 @@ exports.get_user_nickname = async (req, res, next) => {
     }
 };
 
+exports.get_userIdByNickname = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const { nickname } = req.body;
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findOne({ nickname });
+            if (user === null) {
+                return res.status(400).json({ message: 'Nickname not found' });
+            }
+            res.status(200).json({ id : user._id });
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
+};
+
 exports.get_userId = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
@@ -180,6 +203,25 @@ exports.get_userId = async (req, res, next) => {
         if (userId !== undefined && userId !== "") {
             const user = await User.findById(userId);
             res.status(200).json({ user: user });
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
+};
+
+exports.get_userNicaknameById = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const userId = req.body.id;
+        console.log(userId);
+        if (userId !== undefined && userId !== "") {
+            const user = await User.findById(userId);
+            res.status(200).json({ nickname: user.nickname });
         }else{
             res.status(400).json({ message: 'Nickname not found' });
         }

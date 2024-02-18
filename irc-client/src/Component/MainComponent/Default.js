@@ -26,14 +26,12 @@ function Index() {
     const DateConverter = ({ timestamp }) => {
         // Convert the timestamp to a Date object
         const dateObject = new Date(timestamp);
-      
         // Format the date as needed
         const formattedDate = `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString()}`;
-      
         return (
             formattedDate
         );
-      };
+    };
 
     useEffect(() => {
         if (messageContainerRef.current) {
@@ -332,7 +330,7 @@ function Index() {
                             Authorization: `Bearer ${Cookies.get("_token")}`
                             },
                             data: { name: channel_delete }
-                          }).then(response => {
+                        }).then(response => {
                             alert("Channel deleted successfully");
                             setListChannel(prevList => prevList.filter(channel => channel.name !== channel_delete));
                         }).catch(error => {

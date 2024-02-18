@@ -310,3 +310,72 @@
 .div-msg .other {
     margin-left: auto;
 }
+
+.leftPanelStyle{
+    max-width: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100vh;
+}
+
+.rightPanelStyle{
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 93vh;
+}
+
+.flex-s{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.r-c{
+    min-height: 93vh;
+}
+
+.button-default{
+    border: none;
+    padding: 5px;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    background-color: transparent;
+}
+
+.user-b{
+    height: auto;
+    padding-top: 20px;
+}
+
+.button-send{
+    border: none;
+    padding: 5px;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    background-color: transparent;
+}
+
+ul{
+    padding: 0;
+    margin: 0;
+}
+
+.button-list{
+    border: none;
+    padding: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    border-radius: 5px;
+    gap: 10px;
+}

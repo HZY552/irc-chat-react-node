@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const modelChannel = require("../models/Channel");
+const modelMessage = require("../models/Message");
 const dbConnection = require('../config/db');
 const model = mongoose.model('channel', modelChannel);
+const modelMsg = mongoose.model('message', modelMessage);
 const auth = require("../middleware/auth");
 const jwt = require('jsonwebtoken'); // 引入jsonwebtoken
 const SECRET_KEY = 'REDACTED';
@@ -75,7 +77,7 @@ exports.quitChannel = async (req, res, next) => {
         if (channel._id !== undefined && channel._id !== "") {
             const updateData = await model.updateOne(
                 { name: channel_name },
-                { $pull: { listUser: userId } } 
+                { $pull: { listUser: userId } }
             );
 
             const check_date = await model.findOne({ name: channel_name });
@@ -99,11 +101,11 @@ exports.get_channel_for_user_list = async (req, res, next) => {
 
         if (userId) {
             // Fetch channels either created by the user or where the user is listed
-            const channels = await model.find({ 
+            const channels = await model.find({
                 $or: [
-                    { createUser: userId }, 
+                    { createUser: userId },
                     { listUser: { $in: [userId] } }
-                ] 
+                ]
             });
             res.json({ list_channel: channels }); // Return the list of channels
         } else {
@@ -177,4 +179,53 @@ exports.delete_Channel = async (req, res, next) => {
         }
         next(err);
     }
+};
+
+exports.get_channelId_by_name = async (req, res, next) => {
+    const channel_name = req.body.name;
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (!token) return res.sendStatus(401);
+
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (!userId) {
+        return res.status(400).json({ msg: "User ID missing in token" });
+    };
+
+    try{
+        const channel = await model.findOne({ name: channel_name });
+        if (!channel) {
+            return res.status(404).json({ message: "Channel not found" });
+        };
+        return res.json({ channel_id: channel._id });
+    }catch(err){
+        next(err);
+    };
+    
+};
+
+exports.get_all_msg_from_channel = async (req, res, next) => {
+    const channel_id = req.body.channel_id;
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    
+    if (!token) return res.sendStatus(401);
+
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (!userId) {
+        return res.status(400).json({ msg: "User ID missing in token" });
+    };
+
+    try{
+        const messages = await modelMsg.find({ receiver: channel_id });
+        
+        return res.json(messages);
+    }catch(err){
+        next(err);
+    };
 };

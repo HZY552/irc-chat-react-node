@@ -37,11 +37,17 @@ exports.getAll_Message_Private = async (req, res, next) => {
     try{
         const decodedToken = jwt.verify(token, SECRET_KEY);
         const userId = decodedToken.userId;
-        user_nickname = await User.findOne({ _id: userId});
         try {
-            const messages = await model.find({ $or: [{ sender: user_nickname.nickname }, { receiver: user_nickname.nickname }], channel: "private" });
-            const uniqueSendersAndReceivers = [...new Set([...messages.map(message => message.sender), ...messages.map(message => message.receiver)].filter(user => user !== user_nickname.nickname))];
-            res.json({list_msg : uniqueSendersAndReceivers});
+            const messages = await model.find({ $or: [{ sender: userId }, { receiver: userId }], channel: "private" });
+            const uniqueSendersAndReceivers = [...new Set([...messages.map(message => message.sender.toString()), ...messages.map(message => message.receiver.toString())])].filter(id => id !== userId.toString());
+            
+            const users = await User.find({
+                '_id': { $in: uniqueSendersAndReceivers }
+            });
+
+            const nicknames = [...new Set(users.map(user => user.nickname))];
+
+            res.json({list_msg : nicknames});
         } catch (err) {
             next(err);
         }
@@ -57,17 +63,16 @@ exports.get_msg_BySenderOrReceiver = async (req, res, next) => {
     if (token == null) return res.sendStatus(401);
     try{
         const decodedToken = jwt.verify(token, SECRET_KEY);
-        const userId = decodedToken.userId;
-        user_nickname = await User.findOne({ _id: userId});
-        if (user_nickname !== undefined && user_nickname !== ""){
+        const user_connected = decodedToken.userId;
+        if (user_connected !== undefined && user_connected !== ""){
             const user = req.body.user;
             console.log(user);
             try {
                 // const messages = await model.find({ $or: [{ sender: user }, { receiver: user }], channel: "private" });
                 const messages = await model.find({
                     $or: [
-                        { $and: [{ sender: user_nickname.nickname }, { receiver: user }] },
-                        { $and: [{ sender: user }, { receiver: user_nickname.nickname }] }
+                        { $and: [{ sender: user_connected }, { receiver: user }] },
+                        { $and: [{ sender: user }, { receiver: user_connected }] }
                     ],
                     channel: "private"
                 });
