@@ -38,3 +38,21 @@ export const get_user_id_by_nickname = async (token, nc) => {
     });
     return response.data;
 }
+
+export const get_user_channels = async (token) => {
+    const response = await axios.post("http://localhost:4000/user/get_user_channels",{},{
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data;
+}
+
+export const update_user_nickname = async (token, nickname) => {
+    const response = await axios.post("http://localhost:4000/update_user_nickname", { nickname : nickname},{
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data.message;
+}

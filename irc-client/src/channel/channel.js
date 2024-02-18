@@ -151,7 +151,7 @@ function Channel({token, id, nickname}) {
                     ))}
                 </div>
             </div>
-            <div className="input-group mb-3 gap-2">
+            <div className="input-group gap-2">
                 <input type="text" className="form-control" placeholder="Message" name="msg" onChange={handleInputChange}/>
                 <button className="button-send" style={{color:"white"}} onClick={handleMsgSend}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" className="bi bi-send-fill" viewBox="0 0 16 16" fill="currentColor">

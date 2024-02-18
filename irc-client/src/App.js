@@ -6,6 +6,7 @@ import IndexComponent from "./Component/IndexComponent";
 import LoginComponent from "./Component/LoginComponent";
 import LogoutComponent from "./Component/LogoutComponent";
 import RegisterComponent from "./Component/RegisterComponent";
+import UserProfile from './Component/userprofile';
 import { UserProvider } from "./auth/UserContext";
 import SocketProvider from "./socket/SocketProvider";
 
@@ -22,6 +23,7 @@ function App() {
                 <Route path="/channels" element = {<ChannelComponent />} />
                 <Route path="/logout" element = {<LogoutComponent />} />
                 <Route path="/commands" element = {<Commands />} />
+                <Route path="/profile" element = {<UserProfile />} />
               </Routes>
             </BrowserRouter>
           </SocketProvider>

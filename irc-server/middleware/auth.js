@@ -75,7 +75,7 @@ exports.new_User = async (req, res, next) => {
             return res.status(400).json({ message: 'Password does not meet requirements' });
         }
         
-        const randomNumber = Math.floor(Math.random() * 1000);
+        const randomNumber = Math.floor(Math.random() * 10000);
         nickname = `${nickname}#${randomNumber}`;
         const role = ["ROLE_USER"];
         const hashedPassword = await hashed_Password(password);
@@ -130,15 +130,25 @@ exports.authenticateToken = (req, res, next) => {
 
 exports.Update_Nickname = async (req, res, next) => {
     try {
-        const { nickname } = req.body;
-        const userId = req.session.userId;
+        let { nickname } = req.body;
+        const authHeader = req.headers['authorization'];
+        const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+        if (token == null) return res.sendStatus(401);
+        try {
+            const decodedToken = jwt.verify(token, SECRET_KEY);
+            const userId = decodedToken.userId;
+            if (!userId) {
+                return res.status(400).json({ message: 'User not logged in' });
+            }
+            const randomNumber = Math.floor(Math.random() * 10000);
+            nickname = `${nickname}#${randomNumber}`;
+            console.log(nickname);
+            await User.updateOne({ _id: userId }, { nickname });
 
-        if (!userId) {
-            return res.status(400).json({ message: 'User not logged in' });
+            res.status(200).json({ message: 'Nickname updated successfully' });
+        }catch(err){
+            next(err);
         }
-
-        await User.updateOne({ _id: userId }, { nickname });
-        res.status(200).json({ message: 'Nickname updated successfully' });
     } catch (err) {
         next(err);
     }

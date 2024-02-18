@@ -57,6 +57,21 @@ exports.check_userEx = async (req, res, next) => {
     }
 };
 
+exports.get_user_channels = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) return res.sendStatus(401);
+    
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        const channels = await model_channel.find({ createUser : userId});
+        res.status(200).json(channels);
+    }catch(err){
+        next(err);
+    }
+};
+
 exports.get_message_count = async (req, res, next) => {
     // const authHeader = req.headers['authorization'];
     // const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
