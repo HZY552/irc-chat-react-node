@@ -413,6 +413,102 @@ ul{
     border-radius: 4px;
 }
 
+.message-row {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.message-bubble {
+    border-radius: 20px;
+    padding: 10px 20px;
+    display: inline-block;
+    max-width: 60%;
+}
+
+.sender {
+    justify-content: flex-start;
+}
+
+.receiver {
+    justify-content: flex-end;
+}
+
+.text-white {
+    color: #fff;
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+.sender .message-bubble {
+    background-color: #007bff;
+    color: white;
+}
+
+.receiver .message-bubble {
+    background-color: #f1f1f1;
+    color: black;
+}
+
+.nickname-timestamp {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.8rem;
+}
 
 
+.message-bubble {
+    padding: 10px 15px;
+    border-radius: 20px;
+    margin: 5px 0;
+    max-width: 80%;
+}
+
+
+.justify-content-start .message-bubble {
+    background-color: #007bff;
+    color: white;
+    align-self: flex-start;
+}
+
+
+.justify-content-end .message-bubble {
+    background-color: #f1f1f1;
+    color: black;
+    align-self: flex-end;
+}
+
+
+.message-content, .message-metadata {
+    display: flex;
+    flex-direction: column;
+}
+
+.nickname-timestamp {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin-bottom: 5px;
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+.d-flex.flex-row.justify-content-start,
+.d-flex.flex-row.justify-content-end {
+    flex-direction: column;
+}
+
+.active-channel {
+    background-color: #007bff;
+    color: white;
+}
+
+.active-msg {
+    background-color: #007bff;
+    color: white;
+}
 

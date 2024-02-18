@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import io from 'socket.io-client';
 import { get_user_id, get_user_nickname_by_id } from "../auth/GetUserInfo";
 import { get_all_msg_from_channel, get_channelId_by_name } from "../channel/channelFunction";
+import NicknameDisplay from "../messages/NicknameDisplay";
 import { send_msg } from "../messages/msgFunction";
 
 const SERVER = "http://localhost:4000";
@@ -129,34 +130,37 @@ function Channel({token, id, nickname}) {
         setMsg(e.target.value);
     };
 
+    function formatTimestampToFrench(timestamp) {
+        const date = new Date(timestamp);
+        const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+        return new Intl.DateTimeFormat('fr-FR', options).format(date);
+    }
+
     return (
         <div>
             <div className="r-c rightPanelStyle">
-                <div style={{display:"flex",flexDirection:"column"}}>
+                <div style={{display: "flex", flexDirection: "column"}}>
                     {messages.map((msg, index) => (
-                        <div className={`w-100 d-flex flex-row ${msg.sender === id ? 'justify-content-start' : 'justify-content-end'}`}>
-                            <p key={index} className={`button-list ${msg.sender === id ? 'justify-content-start' : 'justify-content-end'}`}>
-                                <div className="d-flex flex-column-reverse">
-                                    <div className="d-flex flex-row gap-2 justify-content-start align-item-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" className="bi bi-person mt-1" viewBox="0 0 16 16">
-                                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
-                                        </svg>
-                                        <span className={`${msg.sender === id ? 'text-white' : ''}`}>{msg.content}</span>
-                                    </div>
-                                    
-                                    <span className="text-muted" style={{fontSize:"0.7rem"}}>{msg.timestamp}</span>
+                        <div key={index} className={`w-100 d-flex flex-row ${msg.sender === id ? 'justify-content-start' : 'justify-content-end'}`}>
+                            <div className="message-bubble">
+                                <div className="nickname-timestamp">
+                                    {/* 昵称和时间戳可以在这里显示 */}
+                                    <NicknameDisplay userId={msg.sender} token={token} />
+                                    <span className="text-muted">{formatTimestampToFrench(msg.timestamp)}</span>
                                 </div>
-                            </p>
+                                <div className="message-content">
+                                    {/* 消息文本 */}
+                                    <span>{msg.content}</span>
+                                </div>
+                            </div>
                         </div>
                     ))}
                 </div>
             </div>
             <div className="input-group gap-2">
-                <input type="text" className="form-control" placeholder="Message" name="msg" onChange={handleInputChange}/>
-                <button className="button-send" style={{color:"white"}} onClick={handleMsgSend}>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" className="bi bi-send-fill" viewBox="0 0 16 16" fill="currentColor">
-                        <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>
-                    </svg>
+                <input type="text" className="form-control" placeholder="Message" name="msg" value={msg} onChange={handleInputChange}/>
+                <button className="button-send" onClick={handleMsgSend}>
+                    Send
                 </button>
             </div>
         </div>
