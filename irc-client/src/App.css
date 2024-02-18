@@ -264,10 +264,10 @@
 .logoutButton{
     position: absolute;
     display: flex;
-    justify-content: center; 
+    justify-content: center;
     align-items: center;
     bottom: 10px;
-    left: 200px; 
+    left: 200px;
     width: 30px;
     height: 30px;
     background-color: transparent;
@@ -379,3 +379,40 @@ ul{
     border-radius: 5px;
     gap: 10px;
 }
+
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: white;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: lightgray;
+    border-radius: 4px;
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: lightgray white;
+}
+
+*::-moz-scrollbar {
+    width: 8px;
+}
+
+*::-moz-scrollbar-track {
+    background-color: white;
+}
+
+*::-moz-scrollbar-thumb {
+    background-color: lightgray;
+    border-radius: 4px;
+}
+
+
+
+
