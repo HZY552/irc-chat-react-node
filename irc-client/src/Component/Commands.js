@@ -3,8 +3,9 @@ import LocalStorage from "local-storage";
 import { useEffect } from "react";
 import io from 'socket.io-client';
 import { get_user_id, get_user_id_by_nickname, update_user_nickname } from "../auth/GetUserInfo";
-import { create_channel, join_channel, quit_channel } from "../channel/channelFunction";
+import { create_channel, join_channel, quit_channel, get_channel_list } from "../channel/channelFunction";
 import { send_msg } from "../messages/msgFunction";
+//import { get_channel_list } from "../../../irc-server/controllers/channelController";
 
 const SERVER = "http://localhost:4000";
 
@@ -12,6 +13,17 @@ function Commands(){
 
     const socket = io(SERVER);
     const token = Cookies.get("_token");
+
+    function isIncluded(list, value){
+        const update_list = [];
+        for (var i in list ) {
+            if (list[i].includes(value)){
+                update_list.push(list[i]);
+            }
+        }
+        return update_list;
+
+    }
 
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.href.split('?')[1]);
@@ -81,6 +93,17 @@ function Commands(){
                         (async () => {
                             const res = await update_user_nickname(token, command.split(" ")[1]);
                             window.location.href = `/profile`;
+                        })();
+                        break;
+                    case "list":
+                        (async () => {
+                            const res = await get_channel_list(token);
+                            if(command.split(" ")[1] === undefined || command.split(" ")[1] === null || command.split(" ")[1] === ""){
+                                LocalStorage.set("listAllChannel", res);
+                            }else{
+                                LocalStorage.set("listAllChannel",isIncluded(res, command.split(" ")[1]));
+                            }
+                            window.location.href = `/`;
                         })();
                         break;
                     default:

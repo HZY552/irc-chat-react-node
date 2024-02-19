@@ -4,12 +4,13 @@ import React, { useEffect, useState } from "react";
 import { get_user_id, get_user_nickname } from "../auth/GetUserInfo";
 import { useUser } from "../auth/UserContext";
 import Channel from "../channel/channel";
-import { get_channel_for_user_list } from "../channel/channelFunction";
+import { get_channel_for_user_list, get_channel_list } from "../channel/channelFunction";
 import ListChannel from "../channel/listChannel";
 import ListMsgPrivate from "../messages/listMsgPrivate";
 import MessagePrivate from "../messages/messagePrivate";
 import { get_all_msg_private } from "../messages/msgFunction";
 import UserBar from "./UserComponent/userBar";
+import DisplayAllChannel from "../channel/DisplayAllChannels";
 
 
 function Index() {
@@ -19,7 +20,11 @@ function Index() {
     const [user_id, setUserId] = useState("");
     const [listMsg, setListMsg] = React.useState([]);
     const [listChannel, setListChannel] = React.useState([]);
+    const [listAllChannel, setListAllChannel] = React.useState([]);
+
     const [is_msg, setIsMsg] = React.useState(true);
+
+    
 
     useEffect(() => {
 
@@ -27,7 +32,7 @@ function Index() {
 
         const { channel } = parseURL(window.location.href);
         setIsMsg(channel === "private" || window.location.href === "http://localhost:4001/");
-
+        setListAllChannel(LocalStorage.get("listAllChannel"));
         (async () => {
 
             if (token) {
@@ -79,6 +84,13 @@ function Index() {
         };
     }
 
+    function islistAllChannelEmpty(list){
+        if (list === undefined || list === null){
+            return true;
+        }
+        return false;
+    }
+
     return (
         <div className="container-fluid">
             <div className="row">
@@ -92,6 +104,7 @@ function Index() {
                     </div>
                 </div>
                 <div className="col bg-secondary">
+                    {!islistAllChannelEmpty(listAllChannel) && <DisplayAllChannel token={token} id={user_id} nickname={user_nickname}/>}
                     {is_msg && <MessagePrivate token={token} id={user_id} nickname={user_nickname}/>}
                     {!is_msg && <Channel token={token} id={user_id} nickname={user_nickname}/>}
                 </div>

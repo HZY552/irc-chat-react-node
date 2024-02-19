@@ -512,3 +512,38 @@ ul{
     color: white;
 }
 
+.list_channel_button{
+    position: absolute;
+    top: 0; /* Positionne le bouton au bord supérieur de la div parente */
+    right: 0; /* Positionne le bouton au bord droit de la div parente */
+    border: none;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: #007bff;
+    color: #fff;
+
+}
+
+.center_div {
+    position: fixed; /* Position fixe pour centrer par rapport à la fenêtre du navigateur */
+    top: 50%; /* Décalage de 50% depuis le haut de la fenêtre */
+    left: 50%; /* Décalage de 50% depuis la gauche de la fenêtre */
+    transform: translate(-50%, -50%); /* Déplacer de moitié de la largeur et de la hauteur de l'élément */
+    width: 300px;
+    width: 300px;
+    height: 300px;
+    max-width: 90%;
+    max-height: 90vh;
+    background-color: #f0f0f0;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    display: flex; /* Utilisation de flexbox pour aligner le contenu au centre */
+    justify-content: center; /* Alignement horizontal au centre */
+    align-items: center;
+}
+
+
+.no-bullet {
+    list-style-type: none;
+}

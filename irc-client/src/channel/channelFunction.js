@@ -53,3 +53,12 @@ export const get_all_msg_from_channel = async(token,channel_id) => {
     });
     return response.data;
 }
+
+export const get_channel_list = async(token) => {
+    const response = await axios.post(`http://localhost:4000/channel/get_channel_list`,{}, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data.list_channel;
+}
