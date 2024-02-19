@@ -2,7 +2,7 @@ import Cookies from "js-cookie";
 import LocalStorage from "local-storage";
 import { useEffect } from "react";
 import io from 'socket.io-client';
-import { get_user_id, get_user_id_by_nickname } from "../auth/GetUserInfo";
+import { get_user_id, get_user_id_by_nickname, update_user_nickname } from "../auth/GetUserInfo";
 import { create_channel, join_channel, quit_channel } from "../channel/channelFunction";
 import { send_msg } from "../messages/msgFunction";
 
@@ -75,6 +75,12 @@ function Commands(){
                         (async () => {
                             const res = await quit_channel(token, command.split(" ")[1]);
                             window.location.href = `/`;
+                        })();
+                        break;
+                    case "nick":
+                        (async () => {
+                            const res = await update_user_nickname(token, command.split(" ")[1]);
+                            window.location.href = `/profile`;
                         })();
                         break;
                     default:
