@@ -167,7 +167,8 @@ exports.delete_Channel = async (req, res, next) => {
 
         // Use the correct filter object in deleteOne
         await model.deleteOne({ _id: channel._id });
-        
+        await modelMsg.deleteMany({ receiver: channel._id });
+
         // Optionally, return a success message or the deleted channel's name
         res.json({ message: "Channel deleted successfully", channelName: channel_name });
         console.log("Channel deleted:", channel_name);
