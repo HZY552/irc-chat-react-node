@@ -5,6 +5,7 @@ import Commands from "./Component/Commands";
 import IndexComponent from "./Component/IndexComponent";
 import LoginComponent from "./Component/LoginComponent";
 import LogoutComponent from "./Component/LogoutComponent";
+import Recherche from './Component/Recherche';
 import RegisterComponent from "./Component/RegisterComponent";
 import UserProfile from './Component/userprofile';
 import { UserProvider } from "./auth/UserContext";
@@ -24,6 +25,7 @@ function App() {
                 <Route path="/logout" element = {<LogoutComponent />} />
                 <Route path="/commands" element = {<Commands />} />
                 <Route path="/profile" element = {<UserProfile />} />
+                <Route path="/recherche" element = {<Recherche />} />
               </Routes>
             </BrowserRouter>
           </SocketProvider>

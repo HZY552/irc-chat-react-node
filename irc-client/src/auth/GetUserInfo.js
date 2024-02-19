@@ -56,3 +56,12 @@ export const update_user_nickname = async (token, nickname) => {
     });
     return response.data.message;
 }
+
+export const get_all_user_nickname = async (token,key) => {
+    const response = await axios.post("http://localhost:4000/user/get_all_user_nickname",{key:key},{
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data;
+}

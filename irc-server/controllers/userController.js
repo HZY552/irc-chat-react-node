@@ -9,13 +9,13 @@ const model_msg = mongoose.model('message', modelMessage);
 const model_channel = mongoose.model('channel', modelChannel);
 
 exports.get_user_info_by_id = async (req, res, next) => {
-    // const user_id = req.params.user_id;
-    // try {
-    //     const user_db = await modelUser.find({user_id});
-    //     res.json(user_db);
-    // } catch (error) {
-    //     next(error);
-    // }
+    const user_id = req.params.user_id;
+    try {
+        const user_db = await User.find({user_id});
+        res.json(user_db);
+    } catch (error) {
+        next(error);
+    }
 };
 
 
@@ -72,24 +72,26 @@ exports.get_user_channels = async (req, res, next) => {
     }
 };
 
-exports.get_message_count = async (req, res, next) => {
-    // const authHeader = req.headers['authorization'];
-    // const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-    // if (token == null) return res.sendStatus(401);
+exports.get_all_user_nickname = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const key = req.body.key;
+    if (token == null) return res.sendStatus(401);
     
-    // try{
-    //     const decodedToken = jwt.verify(token, SECRET_KEY);
-    //     const userId = decodedToken.userId;
-    //     if (userId !== undefined && userId !== "") {
-    //         const user = await modelUser.findById(userId);
-    //         const user_nickname = user ? user.nickname : null;
-    //         const messageCount = await model_msg.countDocuments({ user_nickname });
-    //         res.json({ messageCount });
-    //     }else{
-    //         res.status(400).json({ message: 'Nickname not found' });
-    //     }
-    // }catch(err){
-    //     next(err);
-    // }
+    try{
+        const decodedToken = jwt.verify(token, SECRET_KEY);
+        const userId = decodedToken.userId;
+        if (userId !== undefined && userId !== "") {
+        
+            const users = await User.find({nickname: { $regex: key, $options: 'i' }});
+            const userNicknames = users.map(user => user.nickname);
+            res.status(200).json(userNicknames);
+            
+        }else{
+            res.status(400).json({ message: 'Nickname not found' });
+        }
+    }catch(err){
+        next(err);
+    }
 };
 

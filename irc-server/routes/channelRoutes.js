@@ -12,5 +12,6 @@ router.post('/quit_channel', channelController.quitChannel);
 router.post('/get_channel_for_user_list', channelController.get_channel_for_user_list);
 router.post('/get_channelId_by_name', channelController.get_channelId_by_name);
 router.post('/get_all_msg_from_channel', channelController.get_all_msg_from_channel);
+router.post('/get_all_channel_by_name', channelController.get_all_channel_by_name);
 
 module.exports = router;
