@@ -3,7 +3,7 @@ import LocalStorage from "local-storage";
 import { useEffect } from "react";
 import io from 'socket.io-client';
 import { get_user_id, get_user_id_by_nickname, update_user_nickname } from "../auth/GetUserInfo";
-import { create_channel, join_channel, quit_channel, get_channel_list } from "../channel/channelFunction";
+import { create_channel, join_channel, quit_channel, get_channel_list, delete_channel } from "../channel/channelFunction";
 import { send_msg } from "../messages/msgFunction";
 //import { get_channel_list } from "../../../irc-server/controllers/channelController";
 
@@ -103,6 +103,12 @@ function Commands(){
                             }else{
                                 LocalStorage.set("listAllChannel",isIncluded(res, command.split(" ")[1]));
                             }
+                            window.location.href = `/`;
+                        })();
+                        break;
+                    case "delete":
+                        (async () => {
+                            const res = await delete_channel(token, command.split(" ")[1]);
                             window.location.href = `/`;
                         })();
                         break;

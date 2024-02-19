@@ -82,3 +82,15 @@ export const get_all_user_by_channel = async(token,channel_name) => {
     });
     return response.data;
 };
+
+export const delete_channel = async(token,channel_name) => {
+    const response = await axios.delete(`http://localhost:4000/channel/delete_channel`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+        data: {
+            name: channel_name
+        }
+    });
+    return response;
+};
