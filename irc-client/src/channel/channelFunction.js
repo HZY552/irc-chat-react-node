@@ -62,3 +62,12 @@ export const get_all_channel_by_name = async(token,name) => {
     });
     return response.data;
 }
+
+export const get_all_user_by_channel = async(token,channel_name) => {
+    const response = await axios.post(`http://localhost:4000/channel/get_all_user_by_channel`,{name: channel_name}, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data;
+};
