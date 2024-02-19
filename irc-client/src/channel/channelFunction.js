@@ -54,6 +54,17 @@ export const get_all_msg_from_channel = async(token,channel_id) => {
     return response.data;
 }
 
+
+export const get_all_channel_by_name = async(token,name) => {
+    const response = await axios.post(`http://localhost:4000/channel/get_all_channel_by_name`,{key: name}, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    
+    return response.data;
+}
+
 export const get_channel_list = async(token) => {
     const response = await axios.post(`http://localhost:4000/channel/get_channel_list`,{}, {
         headers: {
@@ -62,3 +73,12 @@ export const get_channel_list = async(token) => {
     });
     return response.data.list_channel;
 }
+
+export const get_all_user_by_channel = async(token,channel_name) => {
+    const response = await axios.post(`http://localhost:4000/channel/get_all_user_by_channel`,{name: channel_name}, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return response.data;
+};

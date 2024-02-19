@@ -229,3 +229,53 @@ exports.get_all_msg_from_channel = async (req, res, next) => {
         next(err);
     };
 };
+
+exports.get_all_channel_by_name = async (req, res, next) => {
+    const channel_name = req.body.key;
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (!token) return res.sendStatus(401);
+
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (!userId) {
+        return res.status(400).json({ msg: "User ID missing in token" });
+    }
+
+    try{
+        const channels = await model.find({ name: { $regex: channel_name, $options: 'i' } });
+        const channelName = channels.map(channel => channel.name);
+        return res.json(channelName);
+    }catch(err){
+        next(err);
+    };
+};
+
+exports.get_all_user_by_channel = async (req, res, next) => {
+    const channel_name = req.body.name;
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (!token) return res.sendStatus(401);
+
+    const decodedToken = jwt.verify(token, SECRET_KEY);
+    const userId = decodedToken.userId;
+
+    if (!userId) {
+        return res.status(400).json({ msg: "User ID missing in token" });
+    }
+
+    try{
+        try {
+            const channels = await model.find({ name: channel_name });
+            const createUser = channels[0].createUser;
+            const listUser = channels[0].listUser;
+            listUser.push(createUser);
+            return res.json(listUser);
+        } catch (err) {
+            next(err);
+        };
+    }catch(err){
+        next(err);
+    };
+};
