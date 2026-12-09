@@ -22,8 +22,8 @@ Environ la moitié des commits (52 / 109) : API de messages privés, création e
 
 ## Notes d'origine
 
-#### 1.user@host:~/epitech/IRC/irc-client$ npm start
-#### 2.user@host:~/epitech/IRC/irc-server$ npm run watch
+#### 1.$ cd irc-client$ npm start
+#### 2.$ cd irc-server$ npm run watch
 
 ###### --------------------------------- Connection -----------------------------------------------
 
